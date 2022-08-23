@@ -1,0 +1,42 @@
+%config {
+    name = "tr181-upnp";
+    storage-type = "odl";
+    storage-path = "${rw_data_path}/${name}";
+
+    import-dbg = true;
+    odl = {
+        dm-load = true,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "defaults.d/",
+        directory = "${storage-path}/odl"
+    };
+
+    modules = {
+        upnp-directory = "/usr/lib/amx/${name}/modules",
+        fw-directory = "/usr/lib/amx/modules"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+
+    trace-zones = {
+        "upnp" = 200
+    };
+}
+
+import "${name}.so" as "${name}";
+
+#include "mod_sahtrace.odl";
+include "${name}_definition.odl";
+
+%define {
+    entry-point "${name}".main;
+}
+
+%populate {
+    //on event "*" call print_event;
+}

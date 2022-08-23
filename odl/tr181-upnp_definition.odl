@@ -1,0 +1,58 @@
+%define {
+    /**
+     * This object contains all UPnP related objects and parameters including Device and Discovery related objects and parameters.
+     * @version 1.0
+     */
+    %persistent object UPnP {
+        /**
+         * Comma-separated list of modules that can be configured in UPnPController.
+         *
+         * @version 1.0
+         */
+        %protected %read-only csv_string SupportedUPnPControllers = "mod-upnp-uci";
+
+        /**
+         * This module will be loaded. Must be listed in SupportedUPnPControllers.
+         *
+         * @version 1.0
+         */
+        %persistent %protected string UPnPController = "mod-upnp-uci" {
+            on action validate call check_is_in "UPnP.SupportedUPnPControllers";
+        }
+
+        /**
+         * Comma-separated list of modules that can be configured in FWController.
+         *
+         * @version 1.0
+         */
+        %protected %read-only csv_string SupportedFWControllers = "mod-fw-amx";
+
+        /**
+         * This module will be loaded. Must be listed in SupportedFWControllers.
+         *
+         * @version 1.0
+         */
+        %persistent %protected string FWController = "mod-fw-amx" {
+            on action validate call check_is_in "UPnP.SupportedFWControllers";
+        }
+
+        /**
+         * This object defines the UPnP devices and UPnP services that are implemented by the CPE.
+         * @version 1.0
+         */
+        %persistent object Device {
+            /**
+             * Enables/Disables UPnP IGD.
+             * @version 1.0
+             */
+            %persistent bool UPnPIGD = true;
+        }
+    }
+}
+
+%populate {
+    on event regexp("app:start") call app_start;
+
+    on event regexp("dm:object-changed") call enable_igd_changed
+        filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
+}

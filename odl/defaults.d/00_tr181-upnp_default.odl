@@ -1,0 +1,6 @@
+%populate {
+    object UPnP {
+        object Device {
+        }
+    }
+}

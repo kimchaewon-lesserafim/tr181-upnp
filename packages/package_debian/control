@@ -1,0 +1,9 @@
+Source: tr181-upnp
+Section: devel
+Priority: optional
+Maintainer: Softathome <support.opensource@softathome.com>
+
+Package: tr181-upnp
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: upnp manager
