@@ -80,9 +80,89 @@
 
 static amxm_module_t* mod = NULL;
 
-static int dummy(UNUSED const char* function_name,
-                 UNUSED amxc_var_t* args,
-                 UNUSED amxc_var_t* ret) {
+static amxb_bus_ctx_t* uci_bus(void) {
+    static amxb_bus_ctx_t* bus = NULL;
+
+    if(bus == NULL) {
+        bus = amxb_be_who_has("uci.");
+    }
+
+    return bus;
+}
+
+static bool uci_commit(void) {
+    amxb_bus_ctx_t* bus = uci_bus();
+    amxc_var_t args;
+    amxc_var_t ret;
+    int rv = -1;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_null_trace(bus, exit, ERROR, "Bus not found that serves 'uci.'");
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "config", "upnpd");
+
+    rv = amxb_call(bus, "uci.", "commit", &args, &ret, 5);
+    if(rv != AMXB_STATUS_OK) {
+        SAH_TRACEZ_ERROR(ME, "Could not call 'uci commit', reason %d", rv);
+        goto exit;
+    }
+
+    SAH_TRACEZ_INFO(ME, "UCI commit");
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+    return rv == AMXB_STATUS_OK;
+}
+
+static bool ubus_call_uci(const char* method, amxc_var_t* args) {
+    amxb_bus_ctx_t* bus = uci_bus();
+    amxc_var_t ret;
+    int rv = AMXB_ERROR_UNKNOWN;
+
+    amxc_var_init(&ret);
+
+    when_null_trace(bus, exit, ERROR, "Bus not found that serves 'uci.'");
+
+    rv = amxb_call(bus, "uci.", method, args, &ret, 5);
+    if(rv != AMXB_STATUS_OK) {
+        SAH_TRACEZ_ERROR(ME, "Failed to call uci[%s], upnpd might not be reconfigured, reason %d", method, rv);
+        goto exit;
+    }
+
+exit:
+    amxc_var_clean(&ret);
+    return rv == AMXB_STATUS_OK;
+}
+
+static bool upnp_args_init(amxc_var_t* args) {
+    amxc_var_init(args);
+
+    amxc_var_set_type(args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, args, "config", "upnpd");
+    amxc_var_add_key(cstring_t, args, "type", "upnpd");
+
+    return true;
+}
+
+static int igd_changed(UNUSED const char* function_name,
+                       amxc_var_t* args,
+                       UNUSED amxc_var_t* ret) {
+    amxc_var_t* values = NULL;
+    amxc_var_t upnp_args;
+
+    upnp_args_init(&upnp_args);
+
+    values = amxc_var_add_key(amxc_htable_t, &upnp_args, "values", NULL);
+    amxc_var_add_key(bool, values, "enabled", GET_BOOL(args, NULL));
+
+    ubus_call_uci("set", &upnp_args);
+    uci_commit(); // procd will trigger /etc/init.d/miniupnpd reload
+
+    amxc_var_clean(&upnp_args);
     return 0;
 }
 
@@ -93,10 +173,10 @@ static AMXM_CONSTRUCTOR module_init(void) {
     so = amxm_so_get_current();
     when_null(so, exit);
 
-    rv = amxm_module_register(&mod, so, "igd");
+    rv = amxm_module_register(&mod, so, "upnp");
     when_false(0 == rv, exit);
 
-    rv = amxm_module_add_function(mod, "dummy", dummy);
+    rv = amxm_module_add_function(mod, "igd-changed", igd_changed);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
     }

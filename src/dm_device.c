@@ -66,15 +66,12 @@
 #include "tr181-upnp.h"
 #include "dm_device.h"
 
-#include <amxm/amxm.h>
-#include <amxd/amxd_transaction.h>
-
 #define ME "upnp"
 
 void _enable_igd_changed(UNUSED const char* const sig_name,
-                         UNUSED const amxc_var_t* const data,
+                         const amxc_var_t* const data,
                          UNUSED void* const priv) {
-
+    igd_changed(GETP_BOOL(data, "parameters.UPnPIGD.to"));
 }
 
 // Debugging - print events - activate in odl

@@ -118,11 +118,11 @@ exit:
     return rv == 0;
 }
 
-static bool load_igd_module(amxd_object_t* obj) {
+static bool load_upnp_module(amxd_object_t* obj) {
     const char* module = amxc_var_constcast(cstring_t, amxd_object_get_param_value(obj, "UPnPController"));
     const char* dir = GETP_CHAR(get_config(), "modules.upnp-directory");
 
-    return load_module(dir, module, "igd");
+    return load_module(dir, module, "upnp");
 }
 
 static bool load_firewall_module(amxd_object_t* obj) {
@@ -135,7 +135,7 @@ static bool load_firewall_module(amxd_object_t* obj) {
 static bool load_modules(amxd_object_t* obj) {
     bool rv = true;
 
-    rv &= load_igd_module(obj);
+    rv &= load_upnp_module(obj);
     rv &= load_firewall_module(obj);
 
     return rv;
@@ -170,8 +170,11 @@ static int cleanup(void) {
 void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
+    amxd_object_t* obj = amxd_dm_findf(get_dm(), "UPnP.Device.");
     SAH_TRACEZ_INFO(ME, "app-start");
     load_modules(amxd_dm_findf(get_dm(), "UPnP"));
+
+    igd_changed(amxd_object_get_value(bool, obj, "UPnPIGD", NULL));
 }
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {

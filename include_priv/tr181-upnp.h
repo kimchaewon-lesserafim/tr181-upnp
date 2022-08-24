@@ -83,6 +83,9 @@ amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
 amxc_var_t* get_config(void);
 
+// module 'upnp' handlers
+void igd_changed(bool enable);
+
 #ifdef __cplusplus
 }
 #endif
