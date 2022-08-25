@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.1 - 2022-08-25(08:25:11 +0000)
+
+### Fixes
+
+- implement UPnP IGD limited data model
+
 ## Release v0.1.0 - 2022-08-23(14:12:50 +0000)
 
 ### New
