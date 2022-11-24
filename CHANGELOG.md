@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.3 - 2022-11-24(08:25:19 +0000)
+
+### Other
+
+- Add runtime dependency on miniupnp
+
 ## Release v0.1.2 - 2022-11-21(10:59:19 +0000)
 
 ### Other
