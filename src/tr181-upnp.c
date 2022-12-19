@@ -159,6 +159,8 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
 }
 
 static int cleanup(void) {
+    destroy_upnp_firewall_rules();
+
     unload_modules();
     netmodel_cleanup();
 

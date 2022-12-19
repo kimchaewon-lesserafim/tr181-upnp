@@ -67,7 +67,56 @@
 
 #include <amxm/amxm.h>
 
+#define UPNP_FIREWALL_SSDP_RULE "tr181-upnp-ssdp"
+#define UPNP_FIREWALL_LISTEN_RULE "tr181-upnp-listen"
 #define ME "upnp"
+
+static void create_upnp_firewall_rule(const char* name, const char* proto, uint32_t port, const char* iface, int ip_ver) {
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "id", name);
+    amxc_var_add_key(cstring_t, &args, "protocol", proto);
+    amxc_var_add_key(cstring_t, &args, "interface", iface);
+    amxc_var_add_key(uint32_t, &args, "destination_port", port);
+    amxc_var_add_key(uint32_t, &args, "ipversion", ip_ver);
+    amxc_var_add_key(bool, &args, "enable", true);
+    amxm_execute_function("fw", "fw", "set_service", &args, &ret);
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+static void create_upnp_firewall_rules(void) {
+    const char* iface = GET_CHAR(get_config(), "lan");
+
+    create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE, "UDP", 1900, iface, 4);
+    create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE, "TCP", 5000, iface, 4);
+    create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE "6", "UDP", 1900, iface, 6);
+    create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6", "TCP", 5000, iface, 6);
+}
+
+static void destroy_upnp_firewall_rule(const char* id) {
+    amxc_var_t ret;
+    amxc_var_t args;
+
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "id", id);
+    amxm_execute_function("fw", "fw", "delete_service", &args, &ret);
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
+}
+
+void destroy_upnp_firewall_rules(void) {
+    destroy_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE);
+    destroy_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE);
+    destroy_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE "6");
+    destroy_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6");
+}
 
 void igd_changed(bool enable) {
     amxc_var_t ret;
@@ -75,6 +124,12 @@ void igd_changed(bool enable) {
 
     amxc_var_init(&args);
     amxc_var_init(&ret);
+
+    if(enable) {
+        create_upnp_firewall_rules();
+    } else {
+        destroy_upnp_firewall_rules();
+    }
 
     amxc_var_set(bool, &args, enable);
 

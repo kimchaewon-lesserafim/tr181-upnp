@@ -82,6 +82,7 @@ int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
 amxc_var_t* get_config(void);
+void destroy_upnp_firewall_rules(void);
 
 // module 'upnp' handlers
 void igd_changed(bool enable);

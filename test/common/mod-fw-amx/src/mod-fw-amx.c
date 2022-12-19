@@ -139,6 +139,8 @@ static AMXM_CONSTRUCTOR module_start(void) {
 }
 
 static AMXM_DESTRUCTOR module_stop(void) {
+    amxc_var_delete(&set_service_args);
+    amxc_var_delete(&delete_service_args);
     amxm_module_deregister(&mod);
     return 0;
 }
