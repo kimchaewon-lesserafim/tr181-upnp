@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.1.5 - 2022-12-19(15:59:51 +0000)
+
+### Other
+
+- - [UPNP] UPNP plugin must open the relevant ports for UPNP discovery for both ipv4 and IPv6
+
 ## Release v0.1.4 - 2022-12-09(09:32:46 +0000)
 
 ### Fixes

@@ -1,3 +1,9 @@
+tr181-upnp (0.1.5) unstable; urgency=medium
+
+  * - [UPNP] UPNP plugin must open the relevant ports for UPNP discovery for both ipv4 and IPv6
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Dec 2022 15:59:52 +0000
+
 tr181-upnp (0.1.4) unstable; urgency=medium
 
   * [Config] coredump generation should be configurable
