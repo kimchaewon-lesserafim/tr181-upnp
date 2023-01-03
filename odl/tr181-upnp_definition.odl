@@ -51,8 +51,8 @@
 }
 
 %populate {
-    on event regexp("app:start") call app_start;
+    on event "app:start" call app_start;
 
-    on event regexp("dm:object-changed") call enable_igd_changed
+    on event "dm:object-changed" call enable_igd_changed
         filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
 }
