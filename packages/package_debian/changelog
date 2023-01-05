@@ -1,3 +1,9 @@
+tr181-upnp (0.2.0) unstable; urgency=medium
+
+  * [import-dbg] Disable import-dbg by default for all amxrt plugin
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Jan 2023 11:52:28 +0000
+
 tr181-upnp (0.1.5) unstable; urgency=medium
 
   * - [UPNP] UPNP plugin must open the relevant ports for UPNP discovery for both ipv4 and IPv6
