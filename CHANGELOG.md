@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2023-01-09(09:55:10 +0000)
+
+### Fixes
+
+- event handler filter uses regexp on string literal
+
 ## Release v0.2.0 - 2023-01-05(11:52:28 +0000)
 
 ### New
