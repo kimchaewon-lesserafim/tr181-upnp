@@ -9,14 +9,14 @@
          *
          * @version 1.0
          */
-        %protected %read-only csv_string SupportedUPnPControllers = "mod-upnp-uci";
+        %protected %read-only csv_string SupportedUPnPControllers = "mod-upnp-uci,mod-upnp-miniupnp";
 
         /**
          * This module will be loaded. Must be listed in SupportedUPnPControllers.
          *
          * @version 1.0
          */
-        %persistent %protected string UPnPController = "mod-upnp-uci" {
+        %persistent %protected string UPnPController = "mod-upnp-miniupnp" {
             on action validate call check_is_in "UPnP.SupportedUPnPControllers";
         }
 

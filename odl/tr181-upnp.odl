@@ -26,6 +26,12 @@
     trace-zones = {
         "upnp" = 200
     };
+
+    lo = "Device.IP.Interface.1.";
+    wan = "Device.IP.Interface.2.";
+    lan = "Device.IP.Interface.3.";
+    guest = "Device.IP.Interface.4.";
+    lcm = "Device.IP.Interface.5.";
 }
 
 import "${name}.so" as "${name}";

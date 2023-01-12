@@ -86,6 +86,7 @@ void destroy_upnp_firewall_rules(void);
 
 // module 'upnp' handlers
 void igd_changed(bool enable);
+void init_upnp_module(void);
 
 #ifdef __cplusplus
 }

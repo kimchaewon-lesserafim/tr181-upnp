@@ -118,6 +118,16 @@ void destroy_upnp_firewall_rules(void) {
     destroy_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6");
 }
 
+void init_upnp_module(void) {
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+    if(0 != amxm_execute_function("upnp", "upnp", "init", get_config(), &ret)) {
+        SAH_TRACEZ_WARNING(ME, "Module failed to execute function init");
+    }
+    amxc_var_clean(&ret);
+}
+
 void igd_changed(bool enable) {
     amxc_var_t ret;
     amxc_var_t args;
