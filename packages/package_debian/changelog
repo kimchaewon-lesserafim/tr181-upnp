@@ -1,3 +1,9 @@
+tr181-upnp (0.2.2) unstable; urgency=medium
+
+  * - [prpl][tr181-upnp] miniupnpd doesn't start on lla config
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 12 Jan 2023 11:18:30 +0000
+
 tr181-upnp (0.2.1) unstable; urgency=medium
 
   * event handler filter uses regexp on string literal

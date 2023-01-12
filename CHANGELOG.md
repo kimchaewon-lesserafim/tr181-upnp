@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.2 - 2023-01-12(11:18:30 +0000)
+
+### Other
+
+- - [prpl][tr181-upnp] miniupnpd doesn't start on lla config
+
 ## Release v0.2.1 - 2023-01-09(09:55:10 +0000)
 
 ### Fixes
