@@ -62,6 +62,7 @@
 #include <string.h>
 #include <debug/sahtrace_macros.h>
 #include <netmodel/client.h>
+#include <stdbool.h>
 
 #include "tr181-upnp.h"
 #include "dm_device.h"
