@@ -16,7 +16,7 @@
          *
          * @version 1.0
          */
-        %persistent %protected string UPnPController = "mod-upnp-miniupnp" {
+        %persistent %protected string UPnPController = "mod-upnp-uci" {
             on action validate call check_is_in "UPnP.SupportedUPnPControllers";
         }
 
