@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.3 - 2023-03-03(15:36:33 +0000)
+
+### Changes
+
+- Change default controller to UCI
+
+### Other
+
+- Add missing runtime dependency on rpcd
+
 ## Release v0.2.2 - 2023-01-12(11:18:30 +0000)
 
 ### Other

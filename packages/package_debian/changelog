@@ -1,3 +1,10 @@
+tr181-upnp (0.2.3) unstable; urgency=medium
+
+  * Change default controller to UCI
+  * Add missing runtime dependency on rpcd
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 03 Mar 2023 15:36:33 +0000
+
 tr181-upnp (0.2.2) unstable; urgency=medium
 
   * - [prpl][tr181-upnp] miniupnpd doesn't start on lla config
