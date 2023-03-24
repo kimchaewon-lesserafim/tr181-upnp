@@ -3,6 +3,8 @@
     storage-type = "odl";
     storage-path = "${rw_data_path}/${name}";
 
+    system-signals = [ 17 ]; // enable SIGCHILD
+
     import-dbg = false;
     odl = {
         dm-load = true,
@@ -38,6 +40,8 @@ import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${name}_definition.odl";
+
+requires "Firewall.";
 
 %define {
     entry-point "${name}".main;

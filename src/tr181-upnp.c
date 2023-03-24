@@ -62,12 +62,10 @@
 #include <string.h>
 #include <debug/sahtrace_macros.h>
 #include <netmodel/client.h>
-
-#include "tr181-upnp.h"
-#include "dm_device.h"
-
 #include <amxc/amxc_macros.h>
 #include <amxm/amxm.h>
+#include "tr181-upnp.h"
+#include "dm_device.h"
 
 #define ME "upnp"
 
@@ -147,23 +145,21 @@ static void unload_modules(void) {
 }
 
 static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    int rv = -1;
+
     memset(&app, 0, sizeof(app));
     app.dm = dm;
     app.parser = parser;
-
-    if(!netmodel_initialize()) {
-        SAH_TRACEZ_ERROR(ME, "Failed to initialize libnetmodel!");
-    }
-
-    return 0;
+    when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel!");
+    rv = 0;
+exit:
+    return rv;
 }
 
 static int cleanup(void) {
-    destroy_upnp_firewall_rules();
-
+    destroy_upnp_pmp_firewall_rules();
     unload_modules();
     netmodel_cleanup();
-
     app.dm = NULL;
     app.parser = NULL;
     return 0;
@@ -173,9 +169,8 @@ void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
     amxd_object_t* obj = amxd_dm_findf(get_dm(), "UPnP.Device.");
-    SAH_TRACEZ_INFO(ME, "app-start");
+    SAH_TRACEZ_NOTICE(ME, "app-start");
     load_modules(amxd_dm_findf(get_dm(), "UPnP"));
-
     init_upnp_module();
     igd_changed(amxd_object_get_value(bool, obj, "UPnPIGD", NULL));
 }

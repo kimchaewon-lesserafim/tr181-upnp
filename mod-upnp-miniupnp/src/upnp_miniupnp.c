@@ -150,7 +150,7 @@ exit:
 static void start_miniupnpd(void) {
     create_miniupnpd_conf_file();
     amxp_subproc_new(&miniupnpd_proc);
-    amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, "-d", NULL);
+    amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, NULL);
 }
 
 static void stop_miniupnpd(void) {

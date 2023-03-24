@@ -67,7 +67,6 @@
 
 #include <amxm/amxm.h>
 
-#define UPNP_FIREWALL_SSDP_RULE "tr181-upnp-ssdp"
 #define UPNP_FIREWALL_LISTEN_RULE "tr181-upnp-listen"
 #define ME "upnp"
 
@@ -89,14 +88,13 @@ static void create_upnp_firewall_rule(const char* name, const char* proto, uint3
     amxc_var_clean(&ret);
 }
 
-static void create_upnp_firewall_rules(void) {
+static void create_upnp_pmp_firewall_rules(void) {
     const char* iface = GET_CHAR(get_config(), "lan");
 
-    create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE, "UDP", 1900, iface, 4);
     create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE, "TCP", 5000, iface, 4);
-    create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE "6", "UDP", 1900, iface, 6);
     create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6", "TCP", 5000, iface, 6);
 }
+
 
 static void destroy_upnp_firewall_rule(const char* id) {
     amxc_var_t ret;
@@ -111,12 +109,12 @@ static void destroy_upnp_firewall_rule(const char* id) {
     amxc_var_clean(&ret);
 }
 
-void destroy_upnp_firewall_rules(void) {
-    destroy_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE);
+void destroy_upnp_pmp_firewall_rules(void) {
     destroy_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE);
-    destroy_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE "6");
     destroy_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6");
 }
+
+
 
 void init_upnp_module(void) {
     amxc_var_t ret;
@@ -136,9 +134,9 @@ void igd_changed(bool enable) {
     amxc_var_init(&ret);
 
     if(enable) {
-        create_upnp_firewall_rules();
+        create_upnp_pmp_firewall_rules();
     } else {
-        destroy_upnp_firewall_rules();
+        destroy_upnp_pmp_firewall_rules();
     }
 
     amxc_var_set(bool, &args, enable);
