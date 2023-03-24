@@ -1,3 +1,9 @@
+tr181-upnp (0.3.0) unstable; urgency=medium
+
+  * - [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 Mar 2023 08:50:56 +0000
+
 tr181-upnp (0.2.4) unstable; urgency=medium
 
   * [Config] enable configurable coredump generation
