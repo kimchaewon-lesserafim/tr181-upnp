@@ -1,3 +1,9 @@
+tr181-upnp (0.3.1) unstable; urgency=medium
+
+  * - [CDROUTER][UPNP][IPv6]  UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 04 Apr 2023 12:49:31 +0000
+
 tr181-upnp (0.3.0) unstable; urgency=medium
 
   * - [prpl][tr181-upnp] UPnP.Discovery and UPnP.Description are not implemented
