@@ -180,9 +180,21 @@ static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
     start_miniupnpd();
 }
 
+static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
+    free(ext_ifname6);
+    if((amxc_var_type_of(data) != AMXC_VAR_ID_NULL) && !string_empty(GET_CHAR(data, NULL))) {
+        ext_ifname6 = strdup(GET_CHAR(data, NULL));
+    } else {
+        ext_ifname6 = NULL;
+    }
+    stop_miniupnpd();
+    start_miniupnpd();
+}
+
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
-    wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound", "down", wan_intf_changed, NULL);
+    wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
+    wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
 }
 
 static void stop_netmodel_callback(void) {
