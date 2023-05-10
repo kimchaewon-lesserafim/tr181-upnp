@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.2 - 2023-05-10(07:56:44 +0000)
+
+### Other
+
+- make tr181-upnp compatible with version 2.3.3 of miniupnpd
+
 ## Release v0.3.1 - 2023-04-04(12:49:31 +0000)
 
 ### Changes
