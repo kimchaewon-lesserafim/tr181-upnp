@@ -82,6 +82,7 @@
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
 
 static amxm_module_t* mod = NULL;
+bool alt_com = false;
 char* ext_ifname = NULL;
 char* ext_ifname6 = NULL;
 char* listening_ip = NULL;
@@ -132,15 +133,17 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "%s\n", "force_igd_desc_v1=no");
     amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
     amxc_string_appendf(&buffer, "%s\n", "ipv6_disable=no");
-    amxc_string_appendf(&buffer, "bitrate_download=%d\n", bitrate_down * 1024 * 8);
-    amxc_string_appendf(&buffer, "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
+    amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n":"bitrate_download=%d\n", bitrate_down * 1024 * 8);
+    amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n":"bitrate_upload=%d\n", bitrate_up * 1024 * 8);
     amxc_string_appendf(&buffer, "lease_file=%s\n", upnp_lease);
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));
+    fsync(fd);
     close(fd);
+    sync();
     when_true(retval != (int) amxc_string_buffer_length(&buffer), exit);
 exit:
     amxc_string_clean(&buffer);
@@ -230,6 +233,9 @@ static int init_config(UNUSED const char* function_name,
 static AMXM_CONSTRUCTOR module_init(void) {
     amxm_shared_object_t* so = NULL;
     int rv = -1;
+    FILE* fp;
+    char version[128];
+    char* vers_num = NULL;
 
     so = amxm_so_get_current();
     when_null(so, exit);
@@ -242,6 +248,14 @@ static AMXM_CONSTRUCTOR module_init(void) {
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
     }
+
+    fp = popen("miniupnpd --version", "r");
+    when_null_trace(fp, exit, ERROR, "Failed to get miniupnpd version");
+    if(fgets(version, sizeof(version), fp) != NULL) {
+        vers_num = strstr(version, MINIUPNP_CONF_VERSION);
+        alt_com = vers_num != NULL;
+    }
+    pclose(fp);
 
 exit:
     return rv;

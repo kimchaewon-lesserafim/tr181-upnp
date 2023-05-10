@@ -70,6 +70,7 @@ extern "C"
 
 #define MOD_NAME "mod-upnp-miniupnp"
 #define MINIUPNP_CONF_FILE "/var/etc/miniupnpd.conf"
+#define MINIUPNP_CONF_VERSION "2.3.3"
 
 #ifdef __cplusplus
 }
