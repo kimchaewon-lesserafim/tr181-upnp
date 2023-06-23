@@ -87,6 +87,7 @@ amxc_var_t* get_config(void);
 void igd_changed(bool enable);
 void init_upnp_module(void);
 void destroy_upnp_pmp_firewall_rules(void);
+void destroy_upnp_ssdp_firewall_rules(void);
 
 #ifdef __cplusplus
 }
