@@ -1,3 +1,9 @@
+tr181-upnp (0.3.4) unstable; urgency=medium
+
+  * - [CDROUTER][UPNP][IPv6] UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 Jun 2023 10:59:04 +0000
+
 tr181-upnp (0.3.3) unstable; urgency=medium
 
   * [UPnP] Move back firewall SSDP UDP port 1900 handling from tr181-upnpdiscovery to tr181-upnp

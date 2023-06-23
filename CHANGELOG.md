@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.4 - 2023-06-23(10:59:03 +0000)
+
+### Other
+
+- - [CDROUTER][UPNP][IPv6] UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.
+
 ## Release v0.3.3 - 2023-06-23(09:11:15 +0000)
 
 ### Other
