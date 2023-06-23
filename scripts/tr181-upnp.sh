@@ -16,6 +16,8 @@ case $1 in
         ;;
     debuginfo)
         ubus-cli "UPnP.?"
+        echo "Print miniupnpd generated config file"
+        cat /var/etc/miniupnpd.conf
         ;;
     restart)
         $0 stop

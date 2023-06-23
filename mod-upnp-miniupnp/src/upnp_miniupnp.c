@@ -95,6 +95,7 @@ amxp_subproc_t* miniupnpd_proc = NULL;
 netmodel_query_t* lan_query = NULL;
 netmodel_query_t* wan_query = NULL;
 netmodel_query_t* wan6_query = NULL;
+netmodel_query_t* wan_up_query = NULL;
 amxc_var_t* plugin_config = NULL;
 
 static void generate_miniupnpd_uuid(void) {
@@ -133,8 +134,8 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "%s\n", "force_igd_desc_v1=no");
     amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
     amxc_string_appendf(&buffer, "%s\n", "ipv6_disable=no");
-    amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n":"bitrate_download=%d\n", bitrate_down * 1024 * 8);
-    amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n":"bitrate_upload=%d\n", bitrate_up * 1024 * 8);
+    amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n" : "bitrate_download=%d\n", bitrate_down * 1024 * 8);
+    amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n" : "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
     amxc_string_appendf(&buffer, "lease_file=%s\n", upnp_lease);
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
@@ -168,6 +169,7 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
     } else {
         listening_ip = NULL;
     }
+    SAH_TRACEZ_INFO(ME, "LAN interface changed: %s", listening_ip);
     stop_miniupnpd();
     start_miniupnpd();
 }
@@ -179,6 +181,7 @@ static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
     } else {
         ext_ifname = NULL;
     }
+    SAH_TRACEZ_INFO(ME, "WAN interface changed: %s", ext_ifname);
     stop_miniupnpd();
     start_miniupnpd();
 }
@@ -190,6 +193,13 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
     } else {
         ext_ifname6 = NULL;
     }
+    SAH_TRACEZ_INFO(ME, "WAN6 interface changed: %s", ext_ifname6);
+    stop_miniupnpd();
+    start_miniupnpd();
+}
+
+static void wan_intf_isup(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, UNUSED void* priv) {
+    SAH_TRACEZ_INFO(ME, "WAN public address has changed");
     stop_miniupnpd();
     start_miniupnpd();
 }
@@ -198,10 +208,18 @@ static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
+    wan_up_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "wan"), MOD_NAME, "", "down", wan_intf_isup, NULL);
 }
 
 static void stop_netmodel_callback(void) {
     netmodel_closeQuery(lan_query);
+    lan_query = NULL;
+    netmodel_closeQuery(wan_query);
+    wan_query = NULL;
+    netmodel_closeQuery(wan6_query);
+    wan6_query = NULL;
+    netmodel_closeQuery(wan_up_query);
+    wan_up_query = NULL;
 }
 
 static int igd_changed(UNUSED const char* function_name,
@@ -267,9 +285,6 @@ static AMXM_DESTRUCTOR module_exit(void) {
     free(miniupnpd_uuid);
     free(listening_ip);
     amxc_var_delete(&plugin_config);
-    netmodel_closeQuery(lan_query);
-    netmodel_closeQuery(wan_query);
-    netmodel_closeQuery(wan6_query);
     amxm_module_deregister(&mod);
     return 0;
 }
