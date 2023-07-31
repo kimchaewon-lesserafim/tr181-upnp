@@ -117,6 +117,8 @@ exit:
 static void create_miniupnpd_conf_file(void) {
     int fd = open(MINIUPNP_CONF_FILE, O_CREAT | O_TRUNC | O_WRONLY, 0644);
     int retval;
+    amxc_array_t* uris = NULL;
+    amxc_var_t* backends = GET_ARG(plugin_config, "backends");
     amxc_string_t buffer;
 
     amxc_string_init(&buffer, 0);
@@ -124,6 +126,7 @@ static void create_miniupnpd_conf_file(void) {
     free(miniupnpd_uuid);
     miniupnpd_uuid = NULL;
     generate_miniupnpd_uuid();
+    uris = amxb_list_uris();
     amxc_string_appendf(&buffer, "ext_ifname=%s\n", (ext_ifname) ? ext_ifname : "");
     amxc_string_appendf(&buffer, "ext_ifname6=%s\n", (ext_ifname6) ? ext_ifname6 : "");
     amxc_string_appendf(&buffer, "listening_ip=%s\n", (listening_ip) ? listening_ip : "");
@@ -139,6 +142,18 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "lease_file=%s\n", upnp_lease);
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
+    for(uint32_t i = 0; i < amxc_array_size(uris); ++i) {
+        if(strstr((const char*) amxc_array_get_data_at(uris, i), "ubus")) {
+            amxc_string_appendf(&buffer, "ubus_sock_url=%s\n", (const char*) amxc_array_get_data_at(uris, i));
+            break;
+        }
+    }
+    amxc_var_for_each(backend, backends) {
+        if(strstr(GET_CHAR(backend, NULL), "ubus")) {
+            amxc_string_appendf(&buffer, "ubus_backend_url=%s\n", GET_CHAR(backend, NULL));
+            break;
+        }
+    }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));
@@ -147,6 +162,7 @@ static void create_miniupnpd_conf_file(void) {
     sync();
     when_true(retval != (int) amxc_string_buffer_length(&buffer), exit);
 exit:
+    amxc_array_delete(&uris, NULL);
     amxc_string_clean(&buffer);
     return;
 }
