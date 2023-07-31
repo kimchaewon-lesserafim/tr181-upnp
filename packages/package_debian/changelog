@@ -1,3 +1,9 @@
+tr181-upnp (0.3.5) unstable; urgency=medium
+
+  * - [tr181-upnp] addportmapping action failed
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 31 Jul 2023 08:55:03 +0000
+
 tr181-upnp (0.3.4) unstable; urgency=medium
 
   * - [CDROUTER][UPNP][IPv6] UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.

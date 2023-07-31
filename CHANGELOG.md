@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.5 - 2023-07-31(08:55:03 +0000)
+
+### Fixes
+
+- - [tr181-upnp] addportmapping action failed
+
 ## Release v0.3.4 - 2023-06-23(10:59:03 +0000)
 
 ### Other
