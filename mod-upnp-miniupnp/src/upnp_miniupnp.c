@@ -93,6 +93,7 @@ int miniupnpd_port = 5000;
 char* miniupnpd_uuid = NULL;
 amxp_subproc_t* miniupnpd_proc = NULL;
 netmodel_query_t* lan_query = NULL;
+netmodel_query_t* lan_ip_query = NULL;
 netmodel_query_t* wan_query = NULL;
 netmodel_query_t* wan6_query = NULL;
 netmodel_query_t* wan_up_query = NULL;
@@ -143,13 +144,13 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
     for(uint32_t i = 0; i < amxc_array_size(uris); ++i) {
-        if(strstr((const char*) amxc_array_get_data_at(uris, i), "ubus")) {
+        if((amxc_array_get_data_at(uris, i) != NULL) && strstr((const char*) amxc_array_get_data_at(uris, i), "ubus")) {
             amxc_string_appendf(&buffer, "ubus_sock_url=%s\n", (const char*) amxc_array_get_data_at(uris, i));
             break;
         }
     }
     amxc_var_for_each(backend, backends) {
-        if(strstr(GET_CHAR(backend, NULL), "ubus")) {
+        if((GET_CHAR(backend, NULL) != NULL) && strstr(GET_CHAR(backend, NULL), "ubus")) {
             amxc_string_appendf(&buffer, "ubus_backend_url=%s\n", GET_CHAR(backend, NULL));
             break;
         }
@@ -190,6 +191,12 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
     start_miniupnpd();
 }
 
+static void lan_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, UNUSED void* priv) {
+    SAH_TRACEZ_INFO(ME, "LAN IP changed");
+    stop_miniupnpd();
+    start_miniupnpd();
+}
+
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
     free(ext_ifname);
     if((amxc_var_type_of(data) != AMXC_VAR_ID_NULL) && !string_empty(GET_CHAR(data, NULL))) {
@@ -222,6 +229,7 @@ static void wan_intf_isup(UNUSED const char* sig_name, UNUSED const amxc_var_t* 
 
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
+    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "lan"), MOD_NAME, "ipv4", "down", lan_ip_changed, NULL);
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
     wan_up_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "wan"), MOD_NAME, "", "down", wan_intf_isup, NULL);
@@ -230,6 +238,8 @@ static void start_netmodel_callback(void) {
 static void stop_netmodel_callback(void) {
     netmodel_closeQuery(lan_query);
     lan_query = NULL;
+    netmodel_closeQuery(lan_ip_query);
+    lan_ip_query = NULL;
     netmodel_closeQuery(wan_query);
     wan_query = NULL;
     netmodel_closeQuery(wan6_query);
