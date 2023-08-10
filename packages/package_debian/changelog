@@ -1,3 +1,9 @@
+tr181-upnp (0.3.6) unstable; urgency=medium
+
+  * - [miniupnpd][TR181-UPNP iGD] When changing the LAN IP address, miniupnpd is not correctly restarted
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Aug 2023 17:50:17 +0000
+
 tr181-upnp (0.3.5) unstable; urgency=medium
 
   * - [tr181-upnp] addportmapping action failed

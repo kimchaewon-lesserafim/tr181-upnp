@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.6 - 2023-08-10(17:50:17 +0000)
+
+### Fixes
+
+- - [miniupnpd][TR181-UPNP iGD] When changing the LAN IP address, miniupnpd is not correctly restarted
+
 ## Release v0.3.5 - 2023-07-31(08:55:03 +0000)
 
 ### Fixes
