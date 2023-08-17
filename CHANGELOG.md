@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.7 - 2023-08-17(12:19:07 +0000)
+
+### Other
+
+- Add missing runtime dependency on miniupnpd-amx
+
 ## Release v0.3.6 - 2023-08-10(17:50:17 +0000)
 
 ### Fixes

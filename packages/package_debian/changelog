@@ -1,3 +1,9 @@
+tr181-upnp (0.3.7) unstable; urgency=medium
+
+  * Add missing runtime dependency on miniupnpd-amx
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Aug 2023 12:19:07 +0000
+
 tr181-upnp (0.3.6) unstable; urgency=medium
 
   * - [miniupnpd][TR181-UPNP iGD] When changing the LAN IP address, miniupnpd is not correctly restarted
