@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.8 - 2023-08-23(12:47:19 +0000)
+
+### Other
+
+- Remove miniupnpd as runtime dependency
+
 ## Release v0.3.7 - 2023-08-17(12:19:07 +0000)
 
 ### Other
