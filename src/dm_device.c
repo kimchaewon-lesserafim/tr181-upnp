@@ -74,6 +74,12 @@ void _enable_igd_changed(UNUSED const char* const sig_name,
     igd_changed(GETP_BOOL(data, "parameters.UPnPIGD.to"));
 }
 
+void _igd_config_changed(UNUSED const char* const sig_name,
+                         UNUSED const amxc_var_t* const data,
+                         UNUSED void* const priv) {
+    igd_config_changed();
+}
+
 // Debugging - print events - activate in odl
 void _print_event(const char* const sig_name,
                   const amxc_var_t* const data,

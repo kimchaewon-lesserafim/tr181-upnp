@@ -37,6 +37,14 @@
         }
 
         /**
+         * Perform a STUN using the server URL in this parameter.
+         * If this parameter is empty STUN is deactivated.
+         *
+         * @version 1.0
+         */
+        %persistent %protected string STUNHostURL = "";
+
+        /**
          * This object defines the UPnP devices and UPnP services that are implemented by the CPE.
          * @version 1.0
          */
@@ -55,4 +63,7 @@
 
     on event "dm:object-changed" call enable_igd_changed
         filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
+
+    on event "dm:object-changed" call igd_config_changed
+        filter 'path matches "UPnP\.$" && contains("parameters.STUNHostURL")';
 }

@@ -82,22 +82,23 @@
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
 
 static amxm_module_t* mod = NULL;
-bool alt_com = false;
-char* ext_ifname = NULL;
-char* ext_ifname6 = NULL;
-char* listening_ip = NULL;
-int bitrate_down = 1024;
-int bitrate_up = 512;
-const char* upnp_lease = "/var/run/miniupnpd.leases";
-int miniupnpd_port = 5000;
-char* miniupnpd_uuid = NULL;
-amxp_subproc_t* miniupnpd_proc = NULL;
-netmodel_query_t* lan_query = NULL;
-netmodel_query_t* lan_ip_query = NULL;
-netmodel_query_t* wan_query = NULL;
-netmodel_query_t* wan6_query = NULL;
-netmodel_query_t* wan_up_query = NULL;
-amxc_var_t* plugin_config = NULL;
+static bool alt_com = false;
+static char* ext_ifname = NULL;
+static char* ext_ifname6 = NULL;
+static char* listening_ip = NULL;
+static int bitrate_down = 1024;
+static int bitrate_up = 512;
+static const char* upnp_lease = "/var/run/miniupnpd.leases";
+static int miniupnpd_port = 5000;
+static char* stun_host_url = NULL;
+static char* miniupnpd_uuid = NULL;
+static amxp_subproc_t* miniupnpd_proc = NULL;
+static netmodel_query_t* lan_query = NULL;
+static netmodel_query_t* lan_ip_query = NULL;
+static netmodel_query_t* wan_query = NULL;
+static netmodel_query_t* wan6_query = NULL;
+static netmodel_query_t* wan_up_query = NULL;
+static amxc_var_t* plugin_config = NULL;
 
 static void generate_miniupnpd_uuid(void) {
     int fd = -1;
@@ -136,7 +137,12 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "%s\n", "secure_mode=yes");
     amxc_string_appendf(&buffer, "%s\n", "system_uptime=yes");
     amxc_string_appendf(&buffer, "%s\n", "force_igd_desc_v1=no");
-    amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
+    if(stun_host_url && (stun_host_url[0] != '\0')) {
+        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=yes");
+        amxc_string_appendf(&buffer, "ext_stun_host=%s\n", stun_host_url);
+    } else {
+        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
+    }
     amxc_string_appendf(&buffer, "%s\n", "ipv6_disable=no");
     amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n" : "bitrate_download=%d\n", bitrate_down * 1024 * 8);
     amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n" : "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
@@ -248,11 +254,20 @@ static void stop_netmodel_callback(void) {
     wan_up_query = NULL;
 }
 
+static void parse_config(amxc_var_t* args) {
+    free(stun_host_url);
+    stun_host_url = NULL;
+    if(GET_CHAR(args, "STUNHostURL") != NULL) {
+        stun_host_url = strdup(GET_CHAR(args, "STUNHostURL"));
+    }
+}
+
 static int igd_changed(UNUSED const char* function_name,
                        amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
-    bool enabled = GET_BOOL(args, NULL);
+    bool enabled = GET_BOOL(args, "Enabled");
 
+    parse_config(args);
     if(enabled) {
         start_netmodel_callback();
         start_miniupnpd();
@@ -260,6 +275,20 @@ static int igd_changed(UNUSED const char* function_name,
         stop_miniupnpd();
         stop_netmodel_callback();
     }
+    return 0;
+}
+
+static int igd_config_changed(UNUSED const char* function_name,
+                              amxc_var_t* args,
+                              UNUSED amxc_var_t* ret) {
+    bool enabled = GET_BOOL(args, "Enabled");
+
+    parse_config(args);
+    if(enabled) {
+        stop_miniupnpd();
+        start_miniupnpd();
+    }
+
     return 0;
 }
 
@@ -288,6 +317,7 @@ static AMXM_CONSTRUCTOR module_init(void) {
     when_false(0 == rv, exit);
 
     rv = amxm_module_add_function(mod, "igd-changed", igd_changed);
+    rv += amxm_module_add_function(mod, "igd-config-changed", igd_config_changed);
     rv += amxm_module_add_function(mod, "init", init_config);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
@@ -310,6 +340,7 @@ static AMXM_DESTRUCTOR module_exit(void) {
     free(ext_ifname6);
     free(miniupnpd_uuid);
     free(listening_ip);
+    free(stun_host_url);
     amxc_var_delete(&plugin_config);
     amxm_module_deregister(&mod);
     return 0;

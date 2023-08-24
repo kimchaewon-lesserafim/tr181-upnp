@@ -109,6 +109,7 @@ int test_setup(UNUSED void** state) {
     //events
     amxo_resolver_ftab_add(parser, "app_start", AMXO_FUNC(_app_start));
     amxo_resolver_ftab_add(parser, "enable_igd_changed", AMXO_FUNC(_enable_igd_changed));
+    amxo_resolver_ftab_add(parser, "igd_config_changed", AMXO_FUNC(_igd_config_changed));
 
     test_init_dummy_dm(dm, parser);
 
@@ -142,4 +143,8 @@ void test_can_start_plugin(UNUSED void** state) {
 
 void test_can_stop_plugin(UNUSED void** state) {
     assert_int_equal(_main(1, dm, parser), 0);
+}
+
+void test_stun_host_url(UNUSED void** state) {
+    igd_config_changed();
 }

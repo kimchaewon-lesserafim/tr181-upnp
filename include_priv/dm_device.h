@@ -74,6 +74,10 @@ void _enable_igd_changed(const char* const sig_name,
                          const amxc_var_t* const data,
                          void* const priv);
 
+void _igd_config_changed(const char* const sig_name,
+                         const amxc_var_t* const data,
+                         void* const priv);
+
 void _print_event(const char* const sig_name,
                   const amxc_var_t* const data,
                   void* const priv);
