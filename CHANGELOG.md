@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.9 - 2023-08-24(14:03:57 +0000)
+
+### Fixes
+
+- [tr181-upnp] The UPnP doesn't work when behind a CG-NAT or double NAT network
+
 ## Release v0.3.8 - 2023-08-23(12:47:19 +0000)
 
 ### Other
