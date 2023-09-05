@@ -1,3 +1,9 @@
+tr181-upnp (0.4.0) unstable; urgency=medium
+
+  * - [UPnP][VZ] Expose custom UPnP parameters
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Sep 2023 13:16:19 +0000
+
 tr181-upnp (0.3.9) unstable; urgency=medium
 
   * [tr181-upnp] The UPnP doesn't work when behind a CG-NAT or double NAT network

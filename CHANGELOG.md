@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2023-09-05(13:16:18 +0000)
+
+### New
+
+- - [UPnP][VZ] Expose custom UPnP parameters
+
 ## Release v0.3.9 - 2023-08-24(14:03:57 +0000)
 
 ### Fixes
