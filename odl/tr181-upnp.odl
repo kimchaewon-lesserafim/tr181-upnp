@@ -50,3 +50,4 @@ requires "Firewall.";
 %populate {
     //on event "*" call print_event;
 }
+#include "extensions/";
