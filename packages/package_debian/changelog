@@ -1,3 +1,9 @@
+tr181-upnp (0.5.0) unstable; urgency=medium
+
+  * - [UPnP] UPnP port mapping automatic cleanup
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 28 Sep 2023 14:58:46 +0000
+
 tr181-upnp (0.4.0) unstable; urgency=medium
 
   * - [UPnP][VZ] Expose custom UPnP parameters

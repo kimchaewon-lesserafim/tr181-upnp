@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2023-09-28(14:58:46 +0000)
+
+### New
+
+- - [UPnP] UPnP port mapping automatic cleanup
+
 ## Release v0.4.0 - 2023-09-05(13:16:18 +0000)
 
 ### New
