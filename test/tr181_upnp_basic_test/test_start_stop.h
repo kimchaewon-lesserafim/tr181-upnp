@@ -68,6 +68,6 @@ int test_teardown(void** state);
 
 void test_can_start_plugin(void** state);
 void test_can_stop_plugin(void** state);
-void test_stun_host_url(void** state);
+void test_igd_changed(void** state);
 
 #endif // __TEST_START_STOP_H__

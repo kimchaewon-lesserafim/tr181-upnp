@@ -157,7 +157,7 @@ static int igd_changed(UNUSED const char* function_name,
     upnp_args_init(&upnp_args);
 
     values = amxc_var_add_key(amxc_htable_t, &upnp_args, "values", NULL);
-    amxc_var_add_key(bool, values, "enabled", GET_BOOL(args, NULL));
+    amxc_var_add_key(bool, values, "enabled", GET_BOOL(args, "enabled"));
 
     ubus_call_uci("set", &upnp_args);
     uci_commit(); // procd will trigger /etc/init.d/miniupnpd reload

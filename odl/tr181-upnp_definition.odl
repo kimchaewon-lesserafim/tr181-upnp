@@ -37,14 +37,6 @@
         }
 
         /**
-         * Perform a STUN using the server URL in this parameter.
-         * If this parameter is empty STUN is deactivated.
-         *
-         * @version 1.0
-         */
-        %persistent %protected string STUNHostURL = "";
-
-        /**
          * This object defines the UPnP devices and UPnP services that are implemented by the CPE.
          * @version 1.0
          */
@@ -55,15 +47,44 @@
              */
             %persistent bool UPnPIGD = true;
         }
+
+        /**
+         * UPnPIGD configuration parameters set.
+         * @version 1.0
+         */
+        %persistent %protected object IGDConfig {
+            /**
+             * Perform a STUN using the server URL in this parameter.
+             * If this parameter is empty STUN is deactivated.
+             *
+             * @version 1.0
+             */
+            %persistent %protected string STUNHostURL = "";
+            /**
+             * Enable/Disables UPnPIGD port mappings cleanup.
+             * @version 1.0
+             */
+            %persistent %protected bool AutoCleanupEnable = false;
+            /**
+             * Maximum life time for an UPnPIGD lease, whatever lease time is requested (in seconds).
+             * Default value of 86400, according to miniupnp implementation.
+             * @version 1.0
+             */
+            %persistent %protected uint32 MaxLifetime = 86400;
+            /**
+             * Cleanup interval for unused UPnPIGD port mappings (in seconds).
+             * @version 1.0
+             */
+            %persistent %protected uint32 CleanupInterval = 0;
+        }
     }
 }
 
 %populate {
     on event "app:start" call app_start;
 
-    on event "dm:object-changed" call enable_igd_changed
+    on event "dm:object-changed" call igd_changed
         filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
-
-    on event "dm:object-changed" call igd_config_changed
-        filter 'path matches "UPnP\.$" && contains("parameters.STUNHostURL")';
+    on event "dm:object-changed" call igd_changed
+        filter 'path matches "UPnP\.IGDConfig\.$"';
 }

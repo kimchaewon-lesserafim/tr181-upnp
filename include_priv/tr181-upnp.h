@@ -74,6 +74,7 @@ extern "C" {
 #include <amxd/amxd_object.h>
 #include <amxo/amxo.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 #include <netmodel/common_api.h>
 
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
@@ -84,8 +85,7 @@ amxo_parser_t* get_parser(void);
 amxc_var_t* get_config(void);
 
 // module 'upnp' handlers
-void igd_changed(bool enable);
-void igd_config_changed(void);
+void igd_changed(void);
 void init_upnp_module(void);
 void destroy_upnp_pmp_firewall_rules(void);
 void destroy_upnp_ssdp_firewall_rules(void);

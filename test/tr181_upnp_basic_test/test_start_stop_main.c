@@ -70,7 +70,7 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_start_plugin),
-        cmocka_unit_test(test_stun_host_url),
+        cmocka_unit_test(test_igd_changed),
         cmocka_unit_test(test_can_stop_plugin),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

@@ -168,12 +168,10 @@ static int cleanup(void) {
 void _app_start(UNUSED const char* const sig_name,
                 UNUSED const amxc_var_t* const data,
                 UNUSED void* const priv) {
-    amxd_object_t* obj_upnp = amxd_dm_findf(get_dm(), "UPnP.Device.");
-
     SAH_TRACEZ_NOTICE(ME, "app-start");
     load_modules(amxd_dm_findf(get_dm(), "UPnP"));
     init_upnp_module();
-    igd_changed(amxd_object_get_value(bool, obj_upnp, "UPnPIGD", NULL));
+    igd_changed();
 }
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {

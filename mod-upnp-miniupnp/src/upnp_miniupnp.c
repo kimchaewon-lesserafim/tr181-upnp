@@ -82,6 +82,7 @@
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
 
 static amxm_module_t* mod = NULL;
+static bool running = false;
 static bool alt_com = false;
 static char* ext_ifname = NULL;
 static char* ext_ifname6 = NULL;
@@ -90,7 +91,6 @@ static int bitrate_down = 1024;
 static int bitrate_up = 512;
 static const char* upnp_lease = "/var/run/miniupnpd.leases";
 static int miniupnpd_port = 5000;
-static char* stun_host_url = NULL;
 static char* miniupnpd_uuid = NULL;
 static amxp_subproc_t* miniupnpd_proc = NULL;
 static netmodel_query_t* lan_query = NULL;
@@ -99,6 +99,7 @@ static netmodel_query_t* wan_query = NULL;
 static netmodel_query_t* wan6_query = NULL;
 static netmodel_query_t* wan_up_query = NULL;
 static amxc_var_t* plugin_config = NULL;
+static amxc_var_t* external_config = NULL;
 
 static void generate_miniupnpd_uuid(void) {
     int fd = -1;
@@ -129,6 +130,7 @@ static void create_miniupnpd_conf_file(void) {
     miniupnpd_uuid = NULL;
     generate_miniupnpd_uuid();
     uris = amxb_list_uris();
+    when_null_trace(external_config, exit, ERROR, "External miniupnpd config null");
     amxc_string_appendf(&buffer, "ext_ifname=%s\n", (ext_ifname) ? ext_ifname : "");
     amxc_string_appendf(&buffer, "ext_ifname6=%s\n", (ext_ifname6) ? ext_ifname6 : "");
     amxc_string_appendf(&buffer, "listening_ip=%s\n", (listening_ip) ? listening_ip : "");
@@ -137,12 +139,6 @@ static void create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "%s\n", "secure_mode=yes");
     amxc_string_appendf(&buffer, "%s\n", "system_uptime=yes");
     amxc_string_appendf(&buffer, "%s\n", "force_igd_desc_v1=no");
-    if(stun_host_url && (stun_host_url[0] != '\0')) {
-        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=yes");
-        amxc_string_appendf(&buffer, "ext_stun_host=%s\n", stun_host_url);
-    } else {
-        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
-    }
     amxc_string_appendf(&buffer, "%s\n", "ipv6_disable=no");
     amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n" : "bitrate_download=%d\n", bitrate_down * 1024 * 8);
     amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n" : "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
@@ -161,6 +157,16 @@ static void create_miniupnpd_conf_file(void) {
             break;
         }
     }
+    if((GET_CHAR(external_config, "ext_stun_host") != NULL) && (GET_CHAR(external_config, "ext_stun_host")[0] != '\0')) {
+        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=yes");
+        amxc_string_appendf(&buffer, "ext_stun_host=%s\n", GET_CHAR(external_config, "ext_stun_host"));
+    } else {
+        amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=no");
+    }
+    if(GET_BOOL(external_config, "auto_cleanup_enable")) {
+        amxc_string_appendf(&buffer, "max_lifetime=%lu\n", (unsigned long) GET_UINT32(external_config, "max_lifetime"));
+        amxc_string_appendf(&buffer, "clean_ruleset_interval=%lu\n", (unsigned long) GET_UINT32(external_config, "clean_ruleset_interval"));
+    }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));
@@ -178,11 +184,13 @@ static void start_miniupnpd(void) {
     create_miniupnpd_conf_file();
     amxp_subproc_new(&miniupnpd_proc);
     amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, NULL);
+    running = true;
 }
 
 static void stop_miniupnpd(void) {
     amxp_subproc_kill(miniupnpd_proc, 9);
     amxp_subproc_delete(&miniupnpd_proc);
+    running = false;
 }
 
 static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -254,41 +262,25 @@ static void stop_netmodel_callback(void) {
     wan_up_query = NULL;
 }
 
-static void parse_config(amxc_var_t* args) {
-    free(stun_host_url);
-    stun_host_url = NULL;
-    if(GET_CHAR(args, "STUNHostURL") != NULL) {
-        stun_host_url = strdup(GET_CHAR(args, "STUNHostURL"));
-    }
-}
-
 static int igd_changed(UNUSED const char* function_name,
                        amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
-    bool enabled = GET_BOOL(args, "Enabled");
+    bool enabled = GET_BOOL(args, "enable");
+    amxc_var_delete(&external_config);
+    amxc_var_new(&external_config);
+    amxc_var_copy(external_config, args);
 
-    parse_config(args);
     if(enabled) {
-        start_netmodel_callback();
+        if(running) {
+            stop_miniupnpd();
+        } else {
+            start_netmodel_callback();
+        }
         start_miniupnpd();
     } else {
         stop_miniupnpd();
         stop_netmodel_callback();
     }
-    return 0;
-}
-
-static int igd_config_changed(UNUSED const char* function_name,
-                              amxc_var_t* args,
-                              UNUSED amxc_var_t* ret) {
-    bool enabled = GET_BOOL(args, "Enabled");
-
-    parse_config(args);
-    if(enabled) {
-        stop_miniupnpd();
-        start_miniupnpd();
-    }
-
     return 0;
 }
 
@@ -317,7 +309,6 @@ static AMXM_CONSTRUCTOR module_init(void) {
     when_false(0 == rv, exit);
 
     rv = amxm_module_add_function(mod, "igd-changed", igd_changed);
-    rv += amxm_module_add_function(mod, "igd-config-changed", igd_config_changed);
     rv += amxm_module_add_function(mod, "init", init_config);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
@@ -340,8 +331,8 @@ static AMXM_DESTRUCTOR module_exit(void) {
     free(ext_ifname6);
     free(miniupnpd_uuid);
     free(listening_ip);
-    free(stun_host_url);
     amxc_var_delete(&plugin_config);
+    amxc_var_delete(&external_config);
     amxm_module_deregister(&mod);
     return 0;
 }

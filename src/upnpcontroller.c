@@ -66,6 +66,7 @@
 #include "tr181-upnp.h"
 
 #include <amxm/amxm.h>
+#include <amxc/amxc_macros.h>
 
 #define UPNP_FIREWALL_LISTEN_RULE "tr181-upnp-listen"
 #define UPNP_FIREWALL_SSDP_RULE "tr181-upnp-ssdp"
@@ -137,21 +138,46 @@ void init_upnp_module(void) {
     amxc_var_clean(&ret);
 }
 
-static void set_igd_config(amxc_var_t* config) {
-    amxd_object_t* upnp_obj = amxd_dm_findf(get_dm(), "UPnP.");
-    amxd_object_t* device_obj = amxd_dm_findf(get_dm(), "UPnP.Device.");
+static void get_igd_config(amxc_var_t* args) {
+    amxd_object_t* obj_device = NULL;
+    amxd_object_t* obj_config = NULL;
+    amxc_var_t params;
 
-    amxc_var_set_type(config, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, config, "Enabled", GET_BOOL(amxd_object_get_param_value(device_obj, "UPnPIGD"), NULL));
-    amxc_var_add_key(cstring_t, config, "STUNHostURL", GET_CHAR(amxd_object_get_param_value(upnp_obj, "STUNHostURL"), NULL));
+    amxc_var_init(&params);
+
+    obj_device = amxd_dm_findf(get_dm(), "UPnP.Device.");
+    obj_config = amxd_dm_findf(get_dm(), "UPnP.IGDConfig.");
+    when_null_trace(obj_device, exit, ERROR, "Could not get UPnP.Device object");
+    when_null_trace(obj_config, exit, ERROR, "Could not get UPnP.IGDConfig object");
+    when_null_trace(args, exit, ERROR, "args is NULL, can't use it");
+
+    amxd_object_get_params(obj_device, &params, amxd_dm_access_private);
+    amxc_var_set_key(args, "enable", GET_ARG(&params, "UPnPIGD"), AMXC_VAR_FLAG_COPY);
+    amxc_var_clean(&params);
+
+    amxc_var_init(&params);
+    amxd_object_get_params(obj_config, &params, amxd_dm_access_private);
+    amxc_var_set_key(args, "ext_stun_host", GET_ARG(&params, "STUNHostURL"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "auto_cleanup_enable", GET_ARG(&params, "AutoCleanupEnable"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "max_lifetime", GET_ARG(&params, "MaxLifetime"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "clean_ruleset_interval", GET_ARG(&params, "CleanupInterval"), AMXC_VAR_FLAG_COPY);
+
+exit:
+    amxc_var_clean(&params);
+    return;
 }
 
-void igd_changed(bool enable) {
+void igd_changed(void) {
     amxc_var_t ret;
     amxc_var_t args;
+    bool enable = false;
 
-    amxc_var_init(&args);
     amxc_var_init(&ret);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    get_igd_config(&args);
+    enable = GET_BOOL(&args, "enable");
 
     if(enable) {
         create_upnp_pmp_firewall_rules();
@@ -161,27 +187,8 @@ void igd_changed(bool enable) {
         destroy_upnp_ssdp_firewall_rules();
     }
 
-    set_igd_config(&args);
-
     if(0 != amxm_execute_function("upnp", "upnp", "igd-changed", &args, &ret)) {
         SAH_TRACEZ_ERROR(ME, "Module failed to execute function igd-changed");
-    }
-
-    amxc_var_clean(&args);
-    amxc_var_clean(&ret);
-}
-
-void igd_config_changed(void) {
-    amxc_var_t ret;
-    amxc_var_t args;
-
-    amxc_var_init(&args);
-    amxc_var_init(&ret);
-
-    set_igd_config(&args);
-
-    if(0 != amxm_execute_function("upnp", "upnp", "igd-config-changed", &args, &ret)) {
-        SAH_TRACEZ_ERROR(ME, "Module failed to execute function igd-config-changed");
     }
 
     amxc_var_clean(&args);
