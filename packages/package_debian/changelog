@@ -1,3 +1,9 @@
+tr181-upnp (0.5.1) unstable; urgency=medium
+
+  *  All applications using sahtrace logs should use default log levels
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 13:46:41 +0000
+
 tr181-upnp (0.5.0) unstable; urgency=medium
 
   * - [UPnP] UPnP port mapping automatic cleanup
