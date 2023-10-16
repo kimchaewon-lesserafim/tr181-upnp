@@ -1,3 +1,9 @@
+tr181-upnp (0.6.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 16 Oct 2023 10:26:48 +0000
+
 tr181-upnp (0.5.1) unstable; urgency=medium
 
   *  All applications using sahtrace logs should use default log levels
