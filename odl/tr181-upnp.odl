@@ -17,6 +17,10 @@
         directory = "${storage-path}/odl"
     };
 
+    privileges = {
+        keep-all = true
+    };
+
     modules = {
         upnp-directory = "/usr/lib/amx/${name}/modules",
         fw-directory = "/usr/lib/amx/modules"
