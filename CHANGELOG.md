@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.1 - 2023-10-28(07:19:52 +0000)
+
+### Changes
+
+- CLONE - Include extensions directory in ODL
+
 ## Release v0.6.0 - 2023-10-16(10:26:48 +0000)
 
 ### New

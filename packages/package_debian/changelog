@@ -1,3 +1,9 @@
+tr181-upnp (0.6.1) unstable; urgency=medium
+
+  * CLONE - Include extensions directory in ODL
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 28 Oct 2023 07:19:53 +0000
+
 tr181-upnp (0.6.0) unstable; urgency=medium
 
   * [amxrt][no-root-user][capability drop] All amx plugins must be adapted to run as non-root and lmited capabilities
