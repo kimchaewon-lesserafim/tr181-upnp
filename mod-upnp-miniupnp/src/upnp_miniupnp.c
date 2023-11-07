@@ -333,6 +333,5 @@ static AMXM_DESTRUCTOR module_exit(void) {
     free(listening_ip);
     amxc_var_delete(&plugin_config);
     amxc_var_delete(&external_config);
-    amxm_module_deregister(&mod);
     return 0;
 }
