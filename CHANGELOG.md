@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.4 - 2023-11-29(14:45:51 +0000)
+
+### Other
+
+- set lla controller as default
+
 ## Release v0.6.3 - 2023-11-29(14:24:16 +0000)
 
 ### Other
