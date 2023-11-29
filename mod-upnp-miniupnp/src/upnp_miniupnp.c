@@ -80,8 +80,10 @@
 
 #define ME "upnp"
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
+#define DELAY_RESTART 2000
 
 static amxm_module_t* mod = NULL;
+static amxp_timer_t* restart_timer;
 static bool running = false;
 static bool alt_com = false;
 static char* ext_ifname = NULL;
@@ -97,7 +99,6 @@ static netmodel_query_t* lan_query = NULL;
 static netmodel_query_t* lan_ip_query = NULL;
 static netmodel_query_t* wan_query = NULL;
 static netmodel_query_t* wan6_query = NULL;
-static netmodel_query_t* wan_up_query = NULL;
 static amxc_var_t* plugin_config = NULL;
 static amxc_var_t* external_config = NULL;
 
@@ -201,14 +202,11 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
         listening_ip = NULL;
     }
     SAH_TRACEZ_INFO(ME, "LAN interface changed: %s", listening_ip);
-    stop_miniupnpd();
-    start_miniupnpd();
 }
 
 static void lan_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, UNUSED void* priv) {
     SAH_TRACEZ_INFO(ME, "LAN IP changed");
-    stop_miniupnpd();
-    start_miniupnpd();
+    amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -219,8 +217,7 @@ static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
         ext_ifname = NULL;
     }
     SAH_TRACEZ_INFO(ME, "WAN interface changed: %s", ext_ifname);
-    stop_miniupnpd();
-    start_miniupnpd();
+    amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
 static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -231,22 +228,14 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
         ext_ifname6 = NULL;
     }
     SAH_TRACEZ_INFO(ME, "WAN6 interface changed: %s", ext_ifname6);
-    stop_miniupnpd();
-    start_miniupnpd();
-}
-
-static void wan_intf_isup(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, UNUSED void* priv) {
-    SAH_TRACEZ_INFO(ME, "WAN public address has changed");
-    stop_miniupnpd();
-    start_miniupnpd();
+    amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
-    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "lan"), MOD_NAME, "ipv4", "down", lan_ip_changed, NULL);
+    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "lan"), MOD_NAME, "", "down", lan_ip_changed, NULL);
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
-    wan_up_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "wan"), MOD_NAME, "", "down", wan_intf_isup, NULL);
 }
 
 static void stop_netmodel_callback(void) {
@@ -258,8 +247,6 @@ static void stop_netmodel_callback(void) {
     wan_query = NULL;
     netmodel_closeQuery(wan6_query);
     wan6_query = NULL;
-    netmodel_closeQuery(wan_up_query);
-    wan_up_query = NULL;
 }
 
 static int igd_changed(UNUSED const char* function_name,
@@ -269,6 +256,8 @@ static int igd_changed(UNUSED const char* function_name,
     amxc_var_delete(&external_config);
     amxc_var_new(&external_config);
     amxc_var_copy(external_config, args);
+
+    amxp_timer_stop(restart_timer);
 
     if(enabled) {
         if(running) {
@@ -295,6 +284,13 @@ static int init_config(UNUSED const char* function_name,
     return 0;
 }
 
+static void restart_miniupnpd_cb(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
+    if(running) {
+        stop_miniupnpd();
+    }
+    start_miniupnpd();
+}
+
 static AMXM_CONSTRUCTOR module_init(void) {
     amxm_shared_object_t* so = NULL;
     int rv = -1;
@@ -313,6 +309,8 @@ static AMXM_CONSTRUCTOR module_init(void) {
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
     }
+
+    amxp_timer_new(&restart_timer, restart_miniupnpd_cb, NULL);
 
     fp = popen("miniupnpd --version", "r");
     when_null_trace(fp, exit, ERROR, "Failed to get miniupnpd version");
@@ -333,5 +331,6 @@ static AMXM_DESTRUCTOR module_exit(void) {
     free(listening_ip);
     amxc_var_delete(&plugin_config);
     amxc_var_delete(&external_config);
+    amxp_timer_delete(&restart_timer);
     return 0;
 }
