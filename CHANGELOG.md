@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.3 - 2023-11-29(14:24:16 +0000)
+
+### Other
+
+- - [CD-ROUTER][UPNP][IPv6] UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.
+
 ## Release v0.6.2 - 2023-11-08(07:43:46 +0000)
 
 ### Fixes

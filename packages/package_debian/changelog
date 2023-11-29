@@ -1,3 +1,9 @@
+tr181-upnp (0.6.3) unstable; urgency=medium
+
+  * Issue: HOP-5027 - [CD-ROUTER][UPNP][IPv6] UPnP.Device.UPnPIGD needs to be enabled after IPv6 is UP, else it won't work.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 29 Nov 2023 14:24:17 +0000
+
 tr181-upnp (0.6.2) unstable; urgency=medium
 
   * Issue: HOP-4878 All amxm destructors should let top application unloading them
