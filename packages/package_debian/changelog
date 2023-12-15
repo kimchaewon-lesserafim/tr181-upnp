@@ -1,3 +1,9 @@
+tr181-upnp (0.7.0) unstable; urgency=medium
+
+  * - [UPnP-IGD] We must be able to customize the configuration of the WAN device
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 15 Dec 2023 09:29:07 +0000
+
 tr181-upnp (0.6.4) unstable; urgency=medium
 
   * set lla controller as default

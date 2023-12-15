@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2023-12-15(09:29:07 +0000)
+
+### New
+
+- - [UPnP-IGD] We must be able to customize the configuration of the WAN device
+
 ## Release v0.6.4 - 2023-11-29(14:45:51 +0000)
 
 ### Other
