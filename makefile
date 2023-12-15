@@ -37,6 +37,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults.d
 	$(foreach odl,$(wildcard odl/defaults.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/defaults.d/;)
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
@@ -49,6 +50,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults.d
 	$(INSTALL) -D -p -m 0644 odl/defaults.d/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d/
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
@@ -66,6 +68,7 @@ doc:
 
 	$(eval ODLFILES += odl/$(COMPONENT).odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_vendorcfg.odl)
 	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
 	$(eval ODLFILES += $(wildcard odl/defaults.d/*.odl))
 

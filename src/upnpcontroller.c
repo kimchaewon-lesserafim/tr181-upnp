@@ -138,12 +138,38 @@ void init_upnp_module(void) {
     amxc_var_clean(&ret);
 }
 
+static int get_device_info(amxc_var_t* device_info) {
+    int rv = -1;
+
+    when_true_status(amxc_var_type_of(device_info) != AMXC_VAR_ID_NULL, exit, rv = 0);
+    rv = amxb_get(amxb_be_who_has("DeviceInfo."), "DeviceInfo.", 0, device_info, 1);
+    when_failed_trace(rv, exit, WARNING, "Couldn't get DeviceInfo. (%d)", rv);
+
+exit:
+    return rv;
+}
+
+static void add_vendorcfg_param(amxc_var_t* config, amxc_var_t* device_info, const char* param_name, const char* device_info_var_path) {
+    if(string_empty(GET_CHAR(get_config(), param_name)) == false) {
+        amxc_var_add_key(cstring_t, config, param_name, GET_CHAR(get_config(), param_name));
+    } else {
+        when_failed(get_device_info(device_info), exit);
+        if(string_empty(GETP_CHAR(device_info, device_info_var_path)) == false) {
+            amxc_var_add_key(cstring_t, config, param_name, GETP_CHAR(device_info, device_info_var_path));
+        }
+    }
+exit:
+    return;
+}
+
 static void get_igd_config(amxc_var_t* args) {
     amxd_object_t* obj_device = NULL;
     amxd_object_t* obj_config = NULL;
+    amxc_var_t device_info;
     amxc_var_t params;
 
     amxc_var_init(&params);
+    amxc_var_init(&device_info);
 
     obj_device = amxd_dm_findf(get_dm(), "UPnP.Device.");
     obj_config = amxd_dm_findf(get_dm(), "UPnP.IGDConfig.");
@@ -161,9 +187,16 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_set_key(args, "auto_cleanup_enable", GET_ARG(&params, "AutoCleanupEnable"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "max_lifetime", GET_ARG(&params, "MaxLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "clean_ruleset_interval", GET_ARG(&params, "CleanupInterval"), AMXC_VAR_FLAG_COPY);
+    add_vendorcfg_param(args, &device_info, "friendly_name", "0.'DeviceInfo.'.FriendlyName");
+    add_vendorcfg_param(args, &device_info, "manufacturer_name", "0.'DeviceInfo.'.Manufacturer");
+    add_vendorcfg_param(args, &device_info, "manufacturer_url", "0.'DeviceInfo.'.X_PRPL-COM_ManufacturerURL");
+    add_vendorcfg_param(args, &device_info, "model_name", "0.'DeviceInfo.'.ModelName");
+    add_vendorcfg_param(args, &device_info, "model_description", "0.'DeviceInfo.'.X_PRPL-COM_ModelDescription");
+    add_vendorcfg_param(args, &device_info, "model_url", "0.'DeviceInfo.'.X_PRPL-COM_ModelURL");
 
 exit:
     amxc_var_clean(&params);
+    amxc_var_clean(&device_info);
     return;
 }
 

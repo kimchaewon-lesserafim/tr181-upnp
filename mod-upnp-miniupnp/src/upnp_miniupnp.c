@@ -168,6 +168,24 @@ static void create_miniupnpd_conf_file(void) {
         amxc_string_appendf(&buffer, "max_lifetime=%lu\n", (unsigned long) GET_UINT32(external_config, "max_lifetime"));
         amxc_string_appendf(&buffer, "clean_ruleset_interval=%lu\n", (unsigned long) GET_UINT32(external_config, "clean_ruleset_interval"));
     }
+    if(!string_empty(GET_CHAR(external_config, "friendly_name"))) {
+        amxc_string_appendf(&buffer, "friendly_name=%s\n", GET_CHAR(external_config, "friendly_name"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "manufacturer_name"))) {
+        amxc_string_appendf(&buffer, "manufacturer_name=%s\n", GET_CHAR(external_config, "manufacturer_name"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "manufacturer_url"))) {
+        amxc_string_appendf(&buffer, "manufacturer_url=%s\n", GET_CHAR(external_config, "manufacturer_url"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "model_name"))) {
+        amxc_string_appendf(&buffer, "model_name=%s\n", GET_CHAR(external_config, "model_name"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "model_description"))) {
+        amxc_string_appendf(&buffer, "model_description=%s\n", GET_CHAR(external_config, "model_description"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "model_url"))) {
+        amxc_string_appendf(&buffer, "model_url=%s\n", GET_CHAR(external_config, "model_url"));
+    }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));

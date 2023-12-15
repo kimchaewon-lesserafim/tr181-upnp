@@ -44,6 +44,7 @@
 
 import "${name}.so" as "${name}";
 
+#include "${name}_vendorcfg.odl";
 include "${name}_definition.odl";
 
 requires "Firewall.";

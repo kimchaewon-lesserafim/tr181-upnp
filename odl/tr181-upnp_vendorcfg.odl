@@ -1,0 +1,5 @@
+%config {
+    %global manufacturer_url = "https://prplfoundation.org";
+    %global model_description = "prplOS Router";
+    %global model_url = "https://prplfoundation.org";
+}
