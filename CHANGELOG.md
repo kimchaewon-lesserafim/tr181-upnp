@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2024-01-11(14:39:07 +0000)
+
+### New
+
+- - [UPnP-IGD] Customize SerialNumber and ModelNumber
+
 ## Release v0.7.1 - 2024-01-11(10:32:52 +0000)
 
 ### Changes
