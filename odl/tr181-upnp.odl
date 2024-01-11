@@ -4,6 +4,7 @@
     name = "tr181-upnp";
     storage-type = "odl";
     storage-path = "${rw_data_path}/${name}";
+    prefix_ = "X_PRPL-COM_";
 
     system-signals = [ 17 ]; // enable SIGCHILD
 

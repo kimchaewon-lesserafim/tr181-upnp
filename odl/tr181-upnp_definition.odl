@@ -45,14 +45,17 @@
              * Enables/Disables UPnP IGD.
              * @version 1.0
              */
-            %persistent bool UPnPIGD = true;
+            %persistent bool UPnPIGD {
+                default true;
+                userflags %usersetting;
+            }
         }
 
         /**
          * UPnPIGD configuration parameters set.
          * @version 1.0
          */
-        %persistent %protected object IGDConfig {
+        %persistent object '${prefix_}IGDConfig' {
             /**
              * Perform a STUN using the server URL in this parameter.
              * If this parameter is empty STUN is deactivated.
@@ -64,18 +67,27 @@
              * Enable/Disables UPnPIGD port mappings cleanup.
              * @version 1.0
              */
-            %persistent %protected bool AutoCleanupEnable = false;
+            %persistent bool AutoCleanupEnable {
+                default false;
+                userflags %upc;
+            }
             /**
              * Maximum life time for an UPnPIGD lease, whatever lease time is requested (in seconds).
              * Default value of 86400, according to miniupnp implementation.
              * @version 1.0
              */
-            %persistent %protected uint32 MaxLifetime = 86400;
+            %persistent uint32 MaxLifetime {
+                default 86400;
+                userflags %upc;
+            }
             /**
              * Cleanup interval for unused UPnPIGD port mappings (in seconds).
              * @version 1.0
              */
-            %persistent %protected uint32 CleanupInterval = 0;
+            %persistent uint32 CleanupInterval {
+                default 0;
+                userflags %upc;
+            }
         }
     }
 }
@@ -86,5 +98,5 @@
     on event "dm:object-changed" call igd_changed
         filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
     on event "dm:object-changed" call igd_changed
-        filter 'path matches "UPnP\.IGDConfig\.$"';
+        filter 'path matches "UPnP\.${prefix_}IGDConfig\.$"';
 }

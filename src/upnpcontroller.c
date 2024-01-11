@@ -172,9 +172,9 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_init(&device_info);
 
     obj_device = amxd_dm_findf(get_dm(), "UPnP.Device.");
-    obj_config = amxd_dm_findf(get_dm(), "UPnP.IGDConfig.");
+    obj_config = amxd_dm_findf(get_dm(), "UPnP.%sIGDConfig.", GET_CHAR(get_config(), "prefix_"));
     when_null_trace(obj_device, exit, ERROR, "Could not get UPnP.Device object");
-    when_null_trace(obj_config, exit, ERROR, "Could not get UPnP.IGDConfig object");
+    when_null_trace(obj_config, exit, ERROR, "Could not get UPnP.%sIGDConfig object", GET_CHAR(get_config(), "prefix_"));
     when_null_trace(args, exit, ERROR, "args is NULL, can't use it");
 
     amxd_object_get_params(obj_device, &params, amxd_dm_access_private);
