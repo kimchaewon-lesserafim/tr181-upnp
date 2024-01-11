@@ -186,6 +186,12 @@ static void create_miniupnpd_conf_file(void) {
     if(!string_empty(GET_CHAR(external_config, "model_url"))) {
         amxc_string_appendf(&buffer, "model_url=%s\n", GET_CHAR(external_config, "model_url"));
     }
+    if(!string_empty(GET_CHAR(external_config, "model_number"))) {
+        amxc_string_appendf(&buffer, "model_number=%s\n", GET_CHAR(external_config, "model_number"));
+    }
+    if(!string_empty(GET_CHAR(external_config, "serial"))) {
+        amxc_string_appendf(&buffer, "serial=%s\n", GET_CHAR(external_config, "serial"));
+    }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));

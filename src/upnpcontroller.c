@@ -193,6 +193,8 @@ static void get_igd_config(amxc_var_t* args) {
     add_vendorcfg_param(args, &device_info, "model_name", "0.'DeviceInfo.'.ModelName");
     add_vendorcfg_param(args, &device_info, "model_description", "0.'DeviceInfo.'.X_PRPL-COM_ModelDescription");
     add_vendorcfg_param(args, &device_info, "model_url", "0.'DeviceInfo.'.X_PRPL-COM_ModelURL");
+    add_vendorcfg_param(args, &device_info, "model_number", "0.'DeviceInfo.'.ModelNumber");
+    add_vendorcfg_param(args, &device_info, "serial", "0.'DeviceInfo.'.SerialNumber");
 
 exit:
     amxc_var_clean(&params);
