@@ -40,6 +40,7 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults.d
 	$(foreach odl,$(wildcard odl/defaults.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/defaults.d/;)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/defaults.d/01_device-upnp_mapping.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
@@ -53,6 +54,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults.d
 	$(INSTALL) -D -p -m 0644 odl/defaults.d/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d/
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/defaults.d/01_device-upnp_mapping.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
@@ -67,18 +69,6 @@ changelog:
 doc:
 	$(MAKE) -C doc doc
 
-	$(eval ODLFILES += odl/$(COMPONENT).odl)
-	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
-	$(eval ODLFILES += odl/$(COMPONENT)_vendorcfg.odl)
-	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
-	$(eval ODLFILES += $(wildcard odl/defaults.d/*.odl))
-
-	mkdir -p output/xml
-	mkdir -p output/html
-	mkdir -p output/confluence
-	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
-	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
-	amxo-xml-to -x confluence -o output-dir=output/confluence -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 
 test:
 	$(MAKE) -C test run
