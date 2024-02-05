@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.0 - 2024-02-05(16:20:30 +0000)
+
+### New
+
+- Add tr181-device proxy odl files to components
+
 ## Release v0.9.0 - 2024-01-17(09:31:51 +0000)
 
 ### New
