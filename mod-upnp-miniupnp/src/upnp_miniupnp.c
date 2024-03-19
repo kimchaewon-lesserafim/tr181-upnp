@@ -256,10 +256,10 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
 }
 
 static void start_netmodel_callback(void) {
-    lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
-    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "lan"), MOD_NAME, "", "down", lan_ip_changed, NULL);
-    wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
-    wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
+    lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
+    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "", "down", lan_ip_changed, NULL);
+    wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
+    wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
 }
 
 static void stop_netmodel_callback(void) {

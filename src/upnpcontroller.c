@@ -91,14 +91,14 @@ static void create_upnp_firewall_rule(const char* name, const char* proto, uint3
 }
 
 static void create_upnp_pmp_firewall_rules(void) {
-    const char* iface = GET_CHAR(get_config(), "lan");
+    const char* iface = GET_CHAR(get_config(), "ip_intf_lan");
 
     create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE, "6", 5000, iface, 4);
     create_upnp_firewall_rule(UPNP_FIREWALL_LISTEN_RULE "6", "6", 5000, iface, 6);
 }
 
 static void create_upnp_ssdp_firewall_rules(void) {
-    const char* iface = GET_CHAR(get_config(), "lan");
+    const char* iface = GET_CHAR(get_config(), "ip_intf_lan");
 
     create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE, "17", 1900, iface, 4);
     create_upnp_firewall_rule(UPNP_FIREWALL_SSDP_RULE "6", "17", 1900, iface, 6);
