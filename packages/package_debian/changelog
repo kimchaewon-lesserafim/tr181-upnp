@@ -1,3 +1,9 @@
+tr181-upnp (0.10.3) unstable; urgency=medium
+
+  * - [UPnP] Add global enable [add]
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 02 May 2024 08:15:05 +0000
+
 tr181-upnp (0.10.2) unstable; urgency=medium
 
   * Make amxb timeouts configurable

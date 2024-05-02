@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.3 - 2024-05-02(08:15:05 +0000)
+
+### Other
+
+- - [UPnP] Add global enable [add]
+
 ## Release v0.10.2 - 2024-04-10(07:12:19 +0000)
 
 ### Changes
