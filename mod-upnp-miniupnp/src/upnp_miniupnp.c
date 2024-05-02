@@ -206,10 +206,17 @@ exit:
 }
 
 static void start_miniupnpd(void) {
+    int rv = 0;
+
     create_miniupnpd_conf_file();
     amxp_subproc_new(&miniupnpd_proc);
-    amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, NULL);
-    running = true;
+    rv = amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, NULL);
+    if(rv == 0) {
+        SAH_TRACEZ_INFO(ME, "miniupnpd has successfuly started (pid[%d])", amxp_subproc_get_pid(miniupnpd_proc));
+        running = true;
+    } else {
+        SAH_TRACEZ_ERROR(ME, "Couldn't start miniupnpd (%d)", rv);
+    }
 }
 
 static void stop_miniupnpd(void) {
@@ -285,12 +292,15 @@ static int igd_changed(UNUSED const char* function_name,
 
     if(enabled) {
         if(running) {
+            SAH_TRACEZ_NOTICE(ME, "Restarting miniupnpd");
             stop_miniupnpd();
         } else {
+            SAH_TRACEZ_NOTICE(ME, "Starting miniupnpd");
             start_netmodel_callback();
         }
         start_miniupnpd();
     } else {
+        SAH_TRACEZ_NOTICE(ME, "Shutting down miniupnpd");
         stop_miniupnpd();
         stop_netmodel_callback();
     }

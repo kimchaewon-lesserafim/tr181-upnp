@@ -42,6 +42,15 @@
          */
         %persistent object Device {
             /**
+             * Enables/Disables UPnP support.
+             * @version 2.0
+             */
+            %persistent bool Enable {
+                default true;
+                userflags %usersetting;
+            }
+
+            /**
              * Enables/Disables UPnP IGD.
              * @version 1.0
              */
@@ -96,7 +105,7 @@
     on event "app:start" call app_start;
 
     on event "dm:object-changed" call igd_changed
-        filter 'path matches "UPnP\.Device\.$" && contains("parameters.UPnPIGD")';
+        filter 'path matches "UPnP\.Device\.$" && (contains("parameters.UPnPIGD") || contains("parameters.Enable"))';
     on event "dm:object-changed" call igd_changed
         filter 'path matches "UPnP\.${prefix_}IGDConfig\.$"';
 }

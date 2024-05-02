@@ -178,7 +178,7 @@ static void get_igd_config(amxc_var_t* args) {
     when_null_trace(args, exit, ERROR, "args is NULL, can't use it");
 
     amxd_object_get_params(obj_device, &params, amxd_dm_access_private);
-    amxc_var_set_key(args, "enable", GET_ARG(&params, "UPnPIGD"), AMXC_VAR_FLAG_COPY);
+    amxc_var_add_new_key_bool(args, "enable", GET_BOOL(&params, "Enable") ? GET_BOOL(&params, "UPnPIGD") : false);
     amxc_var_clean(&params);
 
     amxc_var_init(&params);
