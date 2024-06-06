@@ -84,7 +84,7 @@
 
 static amxm_module_t* mod = NULL;
 static amxp_timer_t* restart_timer;
-static bool running = false;
+static amxp_timer_t* reload_timer;
 static bool alt_com = false;
 static char* ext_ifname = NULL;
 static char* ext_ifname6 = NULL;
@@ -96,7 +96,7 @@ static int miniupnpd_port = 5000;
 static char* miniupnpd_uuid = NULL;
 static amxp_subproc_t* miniupnpd_proc = NULL;
 static netmodel_query_t* lan_query = NULL;
-static netmodel_query_t* lan_ip_query = NULL;
+static netmodel_query_t* wan_ip_query = NULL;
 static netmodel_query_t* wan_query = NULL;
 static netmodel_query_t* wan6_query = NULL;
 static amxc_var_t* plugin_config = NULL;
@@ -118,20 +118,21 @@ exit:
     return;
 }
 
-static void create_miniupnpd_conf_file(void) {
+static int create_miniupnpd_conf_file(void) {
     int fd = open(MINIUPNP_CONF_FILE, O_CREAT | O_TRUNC | O_WRONLY, 0644);
-    int retval;
+    int retval = -1;
     amxc_array_t* uris = NULL;
     amxc_var_t* backends = GET_ARG(plugin_config, "backends");
     amxc_string_t buffer;
 
     amxc_string_init(&buffer, 0);
+    uris = amxb_list_uris();
     when_true(fd == -1, exit);
     free(miniupnpd_uuid);
     miniupnpd_uuid = NULL;
     generate_miniupnpd_uuid();
-    uris = amxb_list_uris();
     when_null_trace(external_config, exit, ERROR, "External miniupnpd config null");
+    when_str_empty_trace(listening_ip, exit, ERROR, "listening_ip interface isn't bound yet");
     amxc_string_appendf(&buffer, "ext_ifname=%s\n", (ext_ifname) ? ext_ifname : "");
     amxc_string_appendf(&buffer, "ext_ifname6=%s\n", (ext_ifname6) ? ext_ifname6 : "");
     amxc_string_appendf(&buffer, "listening_ip=%s\n", (listening_ip) ? listening_ip : "");
@@ -199,30 +200,32 @@ static void create_miniupnpd_conf_file(void) {
     close(fd);
     sync();
     when_true(retval != (int) amxc_string_buffer_length(&buffer), exit);
+    retval = 0;
 exit:
     amxc_array_delete(&uris, NULL);
     amxc_string_clean(&buffer);
-    return;
+    return retval;
 }
 
 static void start_miniupnpd(void) {
     int rv = 0;
 
-    create_miniupnpd_conf_file();
+    rv = create_miniupnpd_conf_file();
+    when_failed_trace(rv, exit, WARNING, "Didn't start miniupnpd, conf is invalid (at boot it can be because interfaces aren't bind yet)");
     amxp_subproc_new(&miniupnpd_proc);
     rv = amxp_subproc_start(miniupnpd_proc, (char*) "miniupnpd", "-f", MINIUPNP_CONF_FILE, NULL);
     if(rv == 0) {
         SAH_TRACEZ_INFO(ME, "miniupnpd has successfuly started (pid[%d])", amxp_subproc_get_pid(miniupnpd_proc));
-        running = true;
     } else {
         SAH_TRACEZ_ERROR(ME, "Couldn't start miniupnpd (%d)", rv);
     }
+exit:
+    return;
 }
 
 static void stop_miniupnpd(void) {
     amxp_subproc_kill(miniupnpd_proc, 9);
     amxp_subproc_delete(&miniupnpd_proc);
-    running = false;
 }
 
 static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -233,11 +236,12 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
         listening_ip = NULL;
     }
     SAH_TRACEZ_INFO(ME, "LAN interface changed: %s", listening_ip);
+    amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
-static void lan_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, UNUSED void* priv) {
-    SAH_TRACEZ_INFO(ME, "LAN IP changed");
-    amxp_timer_start(restart_timer, DELAY_RESTART);
+static void network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, void* priv) {
+    SAH_TRACEZ_INFO(ME, "%s IP changed", (const char*) priv);
+    amxp_timer_start(reload_timer, DELAY_RESTART);
 }
 
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -264,7 +268,7 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
 
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
-    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "", "down", lan_ip_changed, NULL);
+    wan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_wan"), MOD_NAME, "global", "down", network_ip_changed, (void*) "WAN");
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
 }
@@ -272,8 +276,8 @@ static void start_netmodel_callback(void) {
 static void stop_netmodel_callback(void) {
     netmodel_closeQuery(lan_query);
     lan_query = NULL;
-    netmodel_closeQuery(lan_ip_query);
-    lan_ip_query = NULL;
+    netmodel_closeQuery(wan_ip_query);
+    wan_ip_query = NULL;
     netmodel_closeQuery(wan_query);
     wan_query = NULL;
     netmodel_closeQuery(wan6_query);
@@ -289,9 +293,10 @@ static int igd_changed(UNUSED const char* function_name,
     amxc_var_copy(external_config, args);
 
     amxp_timer_stop(restart_timer);
+    amxp_timer_stop(reload_timer);
 
     if(enabled) {
-        if(running) {
+        if(amxp_subproc_is_running(miniupnpd_proc)) {
             SAH_TRACEZ_NOTICE(ME, "Restarting miniupnpd");
             stop_miniupnpd();
         } else {
@@ -319,10 +324,23 @@ static int init_config(UNUSED const char* function_name,
 }
 
 static void restart_miniupnpd_cb(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
-    if(running) {
+    amxp_timer_stop(reload_timer);
+    if(amxp_subproc_is_running(miniupnpd_proc)) {
         stop_miniupnpd();
     }
     start_miniupnpd();
+}
+
+static void reload_miniupnpd_cb(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
+    when_true(amxp_timer_get_state(restart_timer) == amxp_timer_running, exit);
+    if(amxp_subproc_is_running(miniupnpd_proc)) {
+        kill(miniupnpd_proc->pid, SIGUSR1);
+        SAH_TRACEZ_INFO(ME, "Reload config");
+    } else {
+        start_miniupnpd();
+    }
+exit:
+    return;
 }
 
 static AMXM_CONSTRUCTOR module_init(void) {
@@ -345,6 +363,7 @@ static AMXM_CONSTRUCTOR module_init(void) {
     }
 
     amxp_timer_new(&restart_timer, restart_miniupnpd_cb, NULL);
+    amxp_timer_new(&reload_timer, reload_miniupnpd_cb, NULL);
 
     fp = popen("miniupnpd --version", "r");
     when_null_trace(fp, exit, ERROR, "Failed to get miniupnpd version");
@@ -366,5 +385,6 @@ static AMXM_DESTRUCTOR module_exit(void) {
     amxc_var_delete(&plugin_config);
     amxc_var_delete(&external_config);
     amxp_timer_delete(&restart_timer);
+    amxp_timer_delete(&reload_timer);
     return 0;
 }
