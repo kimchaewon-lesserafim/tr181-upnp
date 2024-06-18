@@ -1,3 +1,10 @@
+tr181-upnp (0.10.5) unstable; urgency=medium
+
+  * mod-upnp-miniupnpd: Reload configuration (HOP-3580)
+  * - [CDROUTER][UPnP] ConnectionStatus value in NOTIFY event is
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 18 Jun 2024 11:00:09 +0000
+
 tr181-upnp (0.10.4) unstable; urgency=medium
 
   * UPnP service missing under PersistentConfiguration.Service. param

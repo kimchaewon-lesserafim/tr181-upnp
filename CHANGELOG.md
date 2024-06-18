@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.5 - 2024-06-18(11:00:08 +0000)
+
+### Changes
+
+- mod-upnp-miniupnpd: Reload configuration (HOP-3580)
+
+### Other
+
+- - [CDROUTER][UPnP] ConnectionStatus value in NOTIFY event is
+
 ## Release v0.10.4 - 2024-05-16(10:30:18 +0000)
 
 ### Other
