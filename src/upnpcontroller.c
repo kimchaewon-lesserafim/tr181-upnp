@@ -187,6 +187,7 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_set_key(args, "auto_cleanup_enable", GET_ARG(&params, "AutoCleanupEnable"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "max_lifetime", GET_ARG(&params, "MaxLifetime"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "clean_ruleset_interval", GET_ARG(&params, "CleanupInterval"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "enable_natpmp", GET_ARG(&params, "NATPMPPCPSupport"), AMXC_VAR_FLAG_COPY);
     add_vendorcfg_param(args, &device_info, "friendly_name", "0.'DeviceInfo.'.FriendlyName");
     add_vendorcfg_param(args, &device_info, "manufacturer_name", "0.'DeviceInfo.'.Manufacturer");
     add_vendorcfg_param(args, &device_info, "manufacturer_url", "0.'DeviceInfo.'.X_PRPL-COM_ManufacturerURL");
