@@ -1,0 +1,25 @@
+{
+	"user": "tr181_app",
+	"publish": ["uci*", "NAT*", "DSLite*", "PCP*", "Firewall*"],
+	"access": {
+		"uci*": {
+			"methods": [ "*" ]
+		},
+		"NAT*":{
+			"methods": [ "*" ]
+		},
+		"DSLite*": {
+			"methods": [ "*" ]
+		},
+		"Hosts*": {
+			"methods": [ "*" ]
+		},
+		"PCP*": {
+			"methods": [ "*" ]
+		},
+		"Firewall*" : {
+			"methods": [ "*" ]
+		}
+	},
+	"subscribe": ["uci*", "NAT*", "DSLite*", "PCP*", "Firewall*"]
+}

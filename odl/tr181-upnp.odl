@@ -56,8 +56,10 @@ import "${name}.so" as "${name}";
 
 #include "${name}_vendorcfg.odl";
 include "${name}_definition.odl";
+#include "${name}_caps.odl";
 
 requires "Firewall.";
+requires "Users.User.[Alias=='tr181_app-user'].";
 
 %define {
     entry-point "${name}".main;
