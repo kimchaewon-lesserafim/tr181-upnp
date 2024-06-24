@@ -1,3 +1,9 @@
+tr181-upnp (0.10.6) unstable; urgency=medium
+
+  * - [Security][UPnP] Disable NAT-PMP
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 24 Jun 2024 12:21:51 +0000
+
 tr181-upnp (0.10.5) unstable; urgency=medium
 
   * mod-upnp-miniupnpd: Reload configuration (HOP-3580)

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.6 - 2024-06-24(12:21:51 +0000)
+
+### Other
+
+- - [Security][UPnP] Disable NAT-PMP
+
 ## Release v0.10.5 - 2024-06-18(11:00:08 +0000)
 
 ### Changes
