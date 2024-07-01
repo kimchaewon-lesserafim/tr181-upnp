@@ -59,7 +59,7 @@ include "${name}_definition.odl";
 #include "${name}_caps.odl";
 
 requires "Firewall.";
-requires "Users.User.[Alias=='tr181_app-user'].";
+requires "Users.User.";
 
 %define {
     entry-point "${name}".main;
