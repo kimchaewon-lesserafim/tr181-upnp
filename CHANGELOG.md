@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.8 - 2024-07-03(09:57:01 +0000)
+
+### Fixes
+
+- Do not write NULL bytes to /var/etc/miniupnpd.conf
+
 ## Release v0.10.7 - 2024-06-25(08:24:48 +0000)
 
 ### Other
