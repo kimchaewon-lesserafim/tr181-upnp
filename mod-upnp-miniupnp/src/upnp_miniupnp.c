@@ -197,11 +197,11 @@ static int create_miniupnpd_conf_file(void) {
     }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
-    retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_buffer_length(&buffer));
+    retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_text_length(&buffer));
     fsync(fd);
     close(fd);
     sync();
-    when_true(retval != (int) amxc_string_buffer_length(&buffer), exit);
+    when_true(retval != (int) amxc_string_text_length(&buffer), exit);
     retval = 0;
 exit:
     amxc_array_delete(&uris, NULL);
