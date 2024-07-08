@@ -103,6 +103,16 @@
              * @version 1.0
              */
             %persistent %protected bool NATPMPPCPSupport = true;
+
+            /**
+             * The wan interface to be used when a connection is created from a lan device.
+             *
+             * This variable is used internally and should not be accessed by other components
+             *
+             * @version 1.0
+             */
+            %persistent string UPnPInterface = "${ip_intf_wan}";
+
         }
     }
 }

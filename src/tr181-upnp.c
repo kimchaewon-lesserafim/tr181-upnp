@@ -176,6 +176,7 @@ void _app_start(UNUSED const char* const sig_name,
 
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     int retval = 0;
+
     switch(reason) {
     case AMXO_START:
         SAH_TRACEZ_NOTICE(ME, "entrypoint - start");

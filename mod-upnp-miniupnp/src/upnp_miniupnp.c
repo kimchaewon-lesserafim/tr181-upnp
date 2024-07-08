@@ -195,6 +195,9 @@ static int create_miniupnpd_conf_file(void) {
     if(!string_empty(GET_CHAR(external_config, "serial"))) {
         amxc_string_appendf(&buffer, "serial=%s\n", GET_CHAR(external_config, "serial"));
     }
+    if(!string_empty(GET_CHAR(external_config, "upnp_amx_wan_interface"))) {
+        amxc_string_appendf(&buffer, "upnp_amx_wan_interface=%s\n", GET_CHAR(external_config, "upnp_amx_wan_interface"));
+    }
     amxc_string_appendf(&buffer, "%s\n", "allow 1024-65535 0.0.0.0/0 1024-65535");
     amxc_string_appendf(&buffer, "%s\n", "deny 0-65535 0.0.0.0/0 0-65535");
     retval = write(fd, amxc_string_get(&buffer, 0), amxc_string_text_length(&buffer));
