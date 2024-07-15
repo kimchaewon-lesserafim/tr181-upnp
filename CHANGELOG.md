@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.10 - 2024-07-15(14:03:04 +0000)
+
+### Other
+
+- - [CDROUTER][UPNP][REGRESSION] IPv6 Pinholes are not effective. traffic not forwarded
+
 ## Release v0.10.9 - 2024-07-08(07:52:22 +0000)
 
 ## Release v0.10.8 - 2024-07-03(09:57:01 +0000)
