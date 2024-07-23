@@ -1,3 +1,9 @@
+tr181-upnp (0.10.11) unstable; urgency=medium
+
+  * Better shutdown script
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Jul 2024 07:58:18 +0000
+
 tr181-upnp (0.10.10) unstable; urgency=medium
 
   * - [CDROUTER][UPNP][REGRESSION] IPv6 Pinholes are not effective. traffic not forwarded
