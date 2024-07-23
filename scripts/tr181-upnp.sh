@@ -1,27 +1,31 @@
 #!/bin/sh
-[ -f /etc/environment ] && source /etc/environment
-ulimit -c ${ULIMIT_CONFIGURATION:-0}
+
+. /usr/lib/amx/scripts/amx_init_functions.sh
+
 name="tr181-upnp"
+datamodel_root="UPnP"
 
 case $1 in
-    start|boot)
-	${name} -D
+    boot)
+        process_boot ${name} -D
         ;;
-    stop|shutdown)
-        if [ -f /var/run/${name}.pid ]; then
-            kill `cat /var/run/${name}.pid`
-        else
-            killall ${name}
-	fi
+    start)
+        process_start ${name} -D
         ;;
-    debuginfo)
-        ubus-cli "UPnP.?"
-        echo "Print miniupnpd generated config file"
-        cat /var/etc/miniupnpd.conf
+    stop)
+        process_stop ${name}
+        ;;
+    shutdown)
+        process_shutdown ${name}
         ;;
     restart)
         $0 stop
         $0 start
+        ;;
+    debuginfo)
+        process_debug_info ${datamodel_root}
+        echo "Print miniupnpd generated config file"
+        cat /var/etc/miniupnpd.conf
         ;;
     *)
         echo "Usage : $0 [start|boot|stop|shutdown|debuginfo|restart]"
