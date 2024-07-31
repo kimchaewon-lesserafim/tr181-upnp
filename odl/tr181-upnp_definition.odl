@@ -111,7 +111,7 @@
              *
              * @version 1.0
              */
-            %persistent string UPnPInterface = "${ip_intf_wan}";
+            %persistent string UPnPInterface = "${logical_intf_wan}";
 
         }
     }
