@@ -1,3 +1,9 @@
+tr181-upnp (0.10.12) unstable; urgency=medium
+
+  * - [UPnP][DSLite] UPnP is not creating PCP instances in a DSLite environment
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 01 Aug 2024 09:54:47 +0000
+
 tr181-upnp (0.10.11) unstable; urgency=medium
 
   * Better shutdown script

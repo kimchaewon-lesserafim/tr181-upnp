@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.12 - 2024-08-01(09:54:46 +0000)
+
+### Other
+
+- - [UPnP][DSLite] UPnP is not creating PCP instances in a DSLite environment
+
 ## Release v0.10.11 - 2024-07-23(07:58:18 +0000)
 
 ### Fixes
