@@ -148,6 +148,14 @@ static bool upnp_args_init(amxc_var_t* args) {
     return true;
 }
 
+static int get_capabilities(UNUSED const char* function_name,
+                            UNUSED amxc_var_t* args,
+                            amxc_var_t* ret) {
+    amxc_var_add_key(uint32_t, ret, "UPnPIGD", 2);
+
+    return 0;
+}
+
 static int igd_changed(UNUSED const char* function_name,
                        amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
@@ -177,6 +185,7 @@ static AMXM_CONSTRUCTOR module_init(void) {
     when_false(0 == rv, exit);
 
     rv = amxm_module_add_function(mod, "igd-changed", igd_changed);
+    rv += amxm_module_add_function(mod, "get_capabilities", get_capabilities);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
     }

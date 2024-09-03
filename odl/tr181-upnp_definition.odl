@@ -58,6 +58,118 @@
                 default true;
                 userflags %usersetting;
             }
+
+            %persistent object Capabilities {
+                /**
+                * Numeric value indicating the major version of the supported UPnP architecture.
+                * If UPnP 1.1 is supported the value is 1. If UPnP 2.0 is supported the value is 2.
+                * A value of 0 indicates no UPnP support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPArchitecture {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the minor version of the supported UPnP architecture.
+                * If UPnP 1.1 is supported the value is 1. If UPnP 2.0 is supported the value is 0.
+                * If UPnPArchitecture is 0 then this parameter SHOULD be ignored.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPArchitectureMinorVer {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Media Server.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPMediaServer {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Media Renderer.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPMediaRenderer {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Wireless Access Point.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPWLANAccessPoint {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Basic Device.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPBasicDevice {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Qos Device.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPQoSDevice {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP Qos Policy Holder.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPQoSPolicyHolder {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP IGD.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPIGD {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP-DM Basic Management.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPDMBasicMgmt {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP-DM Configuration Management.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPDMConfigurationMgmt {
+                    default 0;
+                }
+
+                /**
+                * Numeric value indicating the supported revision for UPnP-DM Software Management.
+                * A value of 0 indicates no support.
+                * @version 2.0
+                */
+                %read-only uint32 UPnPDMSoftwareMgmt {
+                    default 0;
+                }
+            }
         }
 
         /**

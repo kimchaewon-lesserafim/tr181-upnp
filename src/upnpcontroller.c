@@ -67,6 +67,7 @@
 
 #include <amxm/amxm.h>
 #include <amxc/amxc_macros.h>
+#include <amxd/amxd_transaction.h>
 
 #define UPNP_FIREWALL_LISTEN_RULE "tr181-upnp-listen"
 #define UPNP_FIREWALL_SSDP_RULE "tr181-upnp-ssdp"
@@ -135,6 +136,39 @@ void init_upnp_module(void) {
     if(0 != amxm_execute_function("upnp", "upnp", "init", get_config(), &ret)) {
         SAH_TRACEZ_WARNING(ME, "Module failed to execute function init");
     }
+    amxc_var_clean(&ret);
+}
+
+void get_capabilities_upnp_module(void) {
+    amxc_var_t ret;
+    amxd_object_t* obj_capabilities = NULL;
+    amxd_trans_t transaction;
+    amxd_status_t status = amxd_status_ok;
+
+    amxc_var_init(&ret);
+    amxc_var_set_type(&ret, AMXC_VAR_ID_HTABLE);
+    if(0 != amxm_execute_function("upnp", "upnp", "get_capabilities", get_config(), &ret)) {
+        SAH_TRACEZ_WARNING(ME, "Module failed to execute function get_capabilities");
+    }
+
+    obj_capabilities = amxd_dm_findf(get_dm(), "UPnP.Device.Capabilities.");
+
+    amxd_trans_init(&transaction);
+    amxd_trans_set_attr(&transaction, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&transaction, obj_capabilities);
+
+    amxc_var_for_each(value, &ret) {
+        const char* param_name = amxc_var_key(value);
+        amxd_trans_set_value(uint32_t, &transaction, param_name, GET_UINT32(&ret, param_name));
+    }
+
+    status = amxd_trans_apply(&transaction, get_dm());
+    if(status != amxd_status_ok) {
+        SAH_TRACEZ_WARNING(ME, "UPnP.Device.Capabilities set failed");
+    }
+
+    amxd_trans_clean(&transaction);
+
     amxc_var_clean(&ret);
 }
 

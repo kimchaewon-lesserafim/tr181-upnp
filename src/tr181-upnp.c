@@ -171,6 +171,7 @@ void _app_start(UNUSED const char* const sig_name,
     SAH_TRACEZ_NOTICE(ME, "app-start");
     load_modules(amxd_dm_findf(get_dm(), "UPnP"));
     init_upnp_module();
+    get_capabilities_upnp_module();
     igd_changed();
 }
 

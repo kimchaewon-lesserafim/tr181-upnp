@@ -71,6 +71,7 @@
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_transaction.h>
 #include <amxm/amxm.h>
 #include <amxb/amxb.h>
 #include <netmodel/client.h>
@@ -329,6 +330,15 @@ static int init_config(UNUSED const char* function_name,
     }
     amxc_var_new(&plugin_config);
     amxc_var_copy(plugin_config, args);
+
+    return 0;
+}
+
+static int get_capabilities(UNUSED const char* function_name,
+                            UNUSED amxc_var_t* args,
+                            amxc_var_t* ret) {
+    amxc_var_add_key(uint32_t, ret, "UPnPIGD", 2);
+
     return 0;
 }
 
@@ -367,6 +377,7 @@ static AMXM_CONSTRUCTOR module_init(void) {
 
     rv = amxm_module_add_function(mod, "igd-changed", igd_changed);
     rv += amxm_module_add_function(mod, "init", init_config);
+    rv += amxm_module_add_function(mod, "get_capabilities", get_capabilities);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
     }
