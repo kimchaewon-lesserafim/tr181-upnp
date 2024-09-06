@@ -164,7 +164,7 @@ void get_capabilities_upnp_module(void) {
 
     status = amxd_trans_apply(&transaction, get_dm());
     if(status != amxd_status_ok) {
-        SAH_TRACEZ_WARNING(ME, "UPnP.Device.Capabilities set failed");
+        SAH_TRACEZ_WARNING(ME, "UPnP.Device.Capabilities set failed (%d)", status);
     }
 
     amxd_trans_clean(&transaction);
