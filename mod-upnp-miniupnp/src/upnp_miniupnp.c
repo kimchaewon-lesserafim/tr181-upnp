@@ -229,8 +229,12 @@ exit:
 }
 
 static void stop_miniupnpd(void) {
-    amxp_subproc_kill(miniupnpd_proc, 9);
-    amxp_subproc_delete(&miniupnpd_proc);
+    if(miniupnpd_proc != NULL) {
+        if(miniupnpd_proc->is_running) {
+            amxp_subproc_kill(miniupnpd_proc, 9);
+        }
+        amxp_subproc_delete(&miniupnpd_proc);
+    }
 }
 
 static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -383,6 +387,7 @@ exit:
 }
 
 static AMXM_DESTRUCTOR module_exit(void) {
+    stop_miniupnpd();
     free(ext_ifname);
     free(ext_ifname6);
     free(miniupnpd_uuid);
