@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.13 - 2024-09-09(10:18:46 +0000)
+
+### Other
+
+- - [UPnP] Closing tr181-upnp doesn't shutdown miniupnpd (fix)
+
 ## Release v0.10.12 - 2024-08-01(09:54:46 +0000)
 
 ### Other

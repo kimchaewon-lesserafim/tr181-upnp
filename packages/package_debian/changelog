@@ -1,3 +1,9 @@
+tr181-upnp (0.10.13) unstable; urgency=medium
+
+  * - [UPnP] Closing tr181-upnp doesn't shutdown miniupnpd (fix)
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 09 Sep 2024 10:18:46 +0000
+
 tr181-upnp (0.10.12) unstable; urgency=medium
 
   * - [UPnP][DSLite] UPnP is not creating PCP instances in a DSLite environment
