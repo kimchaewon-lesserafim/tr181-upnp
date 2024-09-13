@@ -126,6 +126,7 @@ static int create_miniupnpd_conf_file(void) {
     amxc_var_t* backends = GET_ARG(plugin_config, "backends");
     amxc_string_t buffer;
     bool enable_natpmp = false;
+    bool allow_reserved_addr = false;
 
     amxc_string_init(&buffer, 0);
     uris = amxb_list_uris();
@@ -134,12 +135,14 @@ static int create_miniupnpd_conf_file(void) {
     miniupnpd_uuid = NULL;
     generate_miniupnpd_uuid();
     enable_natpmp = GET_BOOL(external_config, "enable_natpmp");
+    allow_reserved_addr = GET_BOOL(external_config, "allow_reserved_addr");
     when_null_trace(external_config, exit, ERROR, "External miniupnpd config null");
     when_str_empty_trace(listening_ip, exit, ERROR, "listening_ip interface isn't bound yet");
     amxc_string_appendf(&buffer, "ext_ifname=%s\n", (ext_ifname) ? ext_ifname : "");
     amxc_string_appendf(&buffer, "ext_ifname6=%s\n", (ext_ifname6) ? ext_ifname6 : "");
     amxc_string_appendf(&buffer, "listening_ip=%s\n", (listening_ip) ? listening_ip : "");
     amxc_string_appendf(&buffer, "enable_natpmp=%s\n", (enable_natpmp) ? "yes" : "no");
+    amxc_string_appendf(&buffer, "pf_allow_reserved_addr=%s\n", (allow_reserved_addr) ? "yes" : "no");
     amxc_string_appendf(&buffer, "%s\n", "enable_upnp=yes");
     amxc_string_appendf(&buffer, "%s\n", "secure_mode=yes");
     amxc_string_appendf(&buffer, "%s\n", "system_uptime=yes");

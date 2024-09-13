@@ -225,6 +225,12 @@
              */
             %persistent string UPnPInterface = "${logical_intf_wan}";
 
+
+            /**
+             * Enable the forwarding on private/reserved address
+             * @version 1.0
+             */
+            %persistent bool AllowReservedAddr = false;
         }
     }
 }
