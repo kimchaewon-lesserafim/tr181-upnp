@@ -1,3 +1,9 @@
+tr181-upnp (0.10.16) unstable; urgency=medium
+
+  * - [UPnP][DSLite] Miniupnpd is using developer's tool as feature
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 19 Sep 2024 06:41:25 +0000
+
 tr181-upnp (0.10.15) unstable; urgency=medium
 
   * [AppArmor] Create AppAmor profile for plugins
