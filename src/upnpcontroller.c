@@ -134,7 +134,10 @@ void init_upnp_module(void) {
 
     amxc_var_init(&ret);
     if(0 != amxm_execute_function("upnp", "upnp", "init", get_config(), &ret)) {
-        SAH_TRACEZ_WARNING(ME, "Module failed to execute function init");
+        SAH_TRACEZ_WARNING(ME, "Module upnp failed to execute function init");
+    }
+    if(upnpadvertise && (0 != amxm_execute_function("upnpadvertise", "upnpadvertise", "init", get_config(), &ret))) {
+        SAH_TRACEZ_WARNING(ME, "Module upnpadvertise failed to execute function init");
     }
     amxc_var_clean(&ret);
 }

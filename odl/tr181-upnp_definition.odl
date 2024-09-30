@@ -21,6 +21,22 @@
         }
 
         /**
+         * Comma-separated list of modules that can be configured in UPnPAdvertiseController.
+         *
+         * @version 1.0
+         */
+        %protected %read-only csv_string SupportedUPnPAdvertiseControllers = "mod-upnpadvertise-libupnp";
+
+        /**
+         * This module will be loaded. Must be listed in SupportedUPnPAdvertiseControllers.
+         *
+         * @version 1.0
+         */
+        %persistent %protected string UPnPAdvertiseController = "mod-upnpadvertise-libupnp" {
+            on action validate call check_is_in "UPnP.SupportedUPnPAdvertiseControllers";
+        }
+
+        /**
          * Comma-separated list of modules that can be configured in FWController.
          *
          * @version 1.0

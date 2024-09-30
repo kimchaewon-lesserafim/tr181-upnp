@@ -40,7 +40,8 @@
     };
 
     trace-zones = {
-        "upnp" = "${default_trace_zone_level}"
+        "upnp" = "${default_trace_zone_level}",
+        "advert-libupnp" = "${default_trace_zone_level}"
     };
 
 // default value(s) for Device.IP.Interface reference
@@ -58,6 +59,7 @@ import "${name}.so" as "${name}";
 #include "${name}_vendorcfg.odl";
 include "${name}_definition.odl";
 #include "${name}_caps.odl";
+#include "${name}_advertised_devices.odl";
 
 requires "Firewall.";
 requires "Users.User.";

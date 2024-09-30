@@ -79,6 +79,8 @@ extern "C" {
 
 #define string_empty(X) ((X == NULL) || (*X == '\0'))
 
+extern bool upnpadvertise;
+
 int _main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
@@ -90,6 +92,8 @@ void init_upnp_module(void);
 void get_capabilities_upnp_module(void);
 void destroy_upnp_pmp_firewall_rules(void);
 void destroy_upnp_ssdp_firewall_rules(void);
+void advertise_device(void);
+
 
 #ifdef __cplusplus
 }

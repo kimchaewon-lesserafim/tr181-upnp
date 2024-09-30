@@ -22,6 +22,11 @@ By default mod-upnp-uci will use <code>UCI</code> to configure the upnp daemon.
 ## FWController
 By default mod-fw-amx will be used to open/close firewall ports.
 
+## UPnPAdvertiseController
+By default mod-upnpadvertise-libupnp will be used to advertise any rootdevices found in the file tr181-upnp_advertised_devices.odl.
+The compilation/packaging can be disabled using this config CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP.
+See mod-upnpadvertise-libupnp/examples/tr181-upnp_advertised_devices.odl for example on how to config what is advertised.
+
 # Building, installing and testing
 
 ## Docker container

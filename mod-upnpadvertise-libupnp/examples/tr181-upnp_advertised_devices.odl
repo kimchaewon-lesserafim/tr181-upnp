@@ -1,0 +1,67 @@
+%config {
+    %global dm_values = {
+        serial_number = "Device.DeviceInfo.SerialNumber",
+        hostname = "Device.DeviceInfo.HostName",
+        friendly_name = "Device.DeviceInfo.FriendlyName"
+    };
+
+    %global advertised_devices = {
+        extender = {
+            deviceType = "urn:schemas-upnp-org:device:InternetGatewayDevice:2",
+            manufacturer = "PRPL",
+            manufacturerOUI = "",
+            serialNumber = "$\{serial_number\}",
+            productClass = "PRPLHGW",
+            modelName = "PRPLHGW_1",
+            hostname = "$\{hostname\}",
+            friendlyName = "Wi-Fi Extender $\{friendly_name\}",
+            modelDescription = "Wi-Fi Extender $\{friendly_name\}",
+            deviceList = {
+                device = [
+                    {
+                        friendlyName = "Ext-$\{serial_number\}",
+                        serviceList = {
+                            service = [
+                                {
+                                    serviceType = "urn:schemas-upnp-org:service:WANIPConnection:2",
+                                    serviceId = "urn:upnp-org:serviceId:WANIPConn1"
+                                },
+                                {
+                                    serviceType = "urn:schemas-upnp-org:service:WANIPv6FirewallControl:1",
+                                    serviceId = "urn:upnp-org:serviceId:WANIPv6Firewall1"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        friendlyName = "Ext2-$\{serial_number\}",
+                        serviceList = {
+                            service = [
+                                {
+                                    serviceType = "urn:schemas-upnp-org:service:WANIPConnection:2",
+                                    serviceId = "urn:upnp-org:serviceId:WANIPConn1"
+                                },
+                                {
+                                    serviceType = "urn:schemas-upnp-org:service:WANIPv6FirewallControl:1",
+                                    serviceId = "urn:upnp-org:serviceId:WANIPv6Firewall1"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            serviceList = {
+                service = [
+                    {
+                        serviceType = "urn:schemas-upnp-org:service:WANIPConnection:2",
+                        serviceId = "urn:upnp-org:serviceId:WANIPConn1"
+                    },
+                    {
+                        serviceType = "urn:schemas-upnp-org:service:WANIPv6FirewallControl:1",
+                        serviceId = "urn:upnp-org:serviceId:WANIPv6Firewall1"
+                    }
+                ]
+            }
+        }
+    };
+}

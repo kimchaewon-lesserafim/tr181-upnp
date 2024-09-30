@@ -98,6 +98,7 @@ int test_setup(UNUSED void** state) {
         "    };"
         "}"
         "include \"tr181-upnp_definition.odl\";"
+        "include \"../mod-upnpadvertise-libupnp/examples/tr181-upnp_advertised_devices.odl\";"
         "%define {"
         "}";
 
