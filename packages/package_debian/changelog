@@ -1,3 +1,9 @@
+tr181-upnp (0.10.17) unstable; urgency=medium
+
+  * - [tr181-upnp] make it possible to disable ipv6 on upnp
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 02 Oct 2024 18:45:51 +0000
+
 tr181-upnp (0.10.16) unstable; urgency=medium
 
   * - [UPnP][DSLite] Miniupnpd is using developer's tool as feature

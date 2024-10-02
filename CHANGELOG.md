@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.17 - 2024-10-02(18:45:51 +0000)
+
+### Other
+
+- - [tr181-upnp] make it possible to disable ipv6 on upnp
+
 ## Release v0.10.16 - 2024-09-19(06:41:24 +0000)
 
 ### Changes
