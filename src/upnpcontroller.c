@@ -224,6 +224,7 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_set_key(args, "enable_natpmp", GET_ARG(&params, "NATPMPPCPSupport"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "allow_reserved_addr", GET_ARG(&params, "AllowReservedAddr"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "upnp_amx_wan_interface", GET_ARG(&params, "UPnPInterface"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "enable_ipv6", GET_ARG(&params, "EnableIPv6"), AMXC_VAR_FLAG_COPY);
     add_vendorcfg_param(args, &device_info, "friendly_name", "0.'DeviceInfo.'.FriendlyName");
     add_vendorcfg_param(args, &device_info, "manufacturer_name", "0.'DeviceInfo.'.Manufacturer");
     add_vendorcfg_param(args, &device_info, "manufacturer_url", "0.'DeviceInfo.'.X_PRPL-COM_ManufacturerURL");

@@ -231,6 +231,12 @@
              * @version 1.0
              */
             %persistent bool AllowReservedAddr = false;
+
+            /**
+             * Enable IPv6 support in UPnP-IGD
+             * @version 1.0
+             */
+             %persistent bool EnableIPv6 = true;
         }
     }
 }
