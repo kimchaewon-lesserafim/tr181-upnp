@@ -258,6 +258,7 @@ void igd_changed(void) {
     } else {
         destroy_upnp_pmp_firewall_rules();
         destroy_upnp_ssdp_firewall_rules();
+        amxb_del(amxb_be_who_has("PCP."), "PCP.Client.*.Server.*.InboundMapping.[Origin == \"UPnP_IWF\"].", 0, NULL, NULL, 5);
     }
 
     if(0 != amxm_execute_function("upnp", "upnp", "igd-changed", &args, &ret)) {

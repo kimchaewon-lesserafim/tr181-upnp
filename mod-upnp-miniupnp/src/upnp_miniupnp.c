@@ -92,7 +92,6 @@ static char* ext_ifname6 = NULL;
 static char* listening_ip = NULL;
 static int bitrate_down = 1024;
 static int bitrate_up = 512;
-static const char* upnp_lease = "/var/run/miniupnpd.leases";
 static int miniupnpd_port = 5000;
 static char* miniupnpd_uuid = NULL;
 static amxp_subproc_t* miniupnpd_proc = NULL;
@@ -152,7 +151,6 @@ static int create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, "%s\n", "force_igd_desc_v1=no");
     amxc_string_appendf(&buffer, alt_com ? "bitrate_down=%d\n" : "bitrate_download=%d\n", bitrate_down * 1024 * 8);
     amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n" : "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
-    amxc_string_appendf(&buffer, "lease_file=%s\n", upnp_lease);
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
     for(uint32_t i = 0; i < amxc_array_size(uris); ++i) {
