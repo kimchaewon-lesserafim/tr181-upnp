@@ -23,7 +23,9 @@ all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-upnp-uci/src all
 	$(MAKE) -C mod-upnp-miniupnp/src all
+ifeq ($(CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP),y)
 	$(MAKE) -C mod-upnpadvertise-libupnp/src all
+endif
 	$(MAKE) -C odl all
 
 clean:
@@ -39,7 +41,9 @@ install: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-uci.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
+ifeq ($(CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP),y)
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnpadvertise-libupnp.so $(DEST)/usr/lib/amx/$(COMPONENT)/modules/mod-upnpadvertise-libupnp.so
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
@@ -56,7 +60,9 @@ package: all
 	$(INSTALL) -D -p -m 0755 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-uci.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnp-miniupnp.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so
+ifeq ($(CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP),y)
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-upnpadvertise-libupnp.so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/modules/mod-upnpadvertise-libupnp.so
+endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vendorcfg.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl
