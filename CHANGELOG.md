@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.18 - 2024-11-05(12:49:19 +0000)
+
+### Other
+
+- - [UPnP-IGD] PCP entries created by UPnP-IGD are not cleared when the UPnP-IGD is disabled
+
 ## Release v0.10.17 - 2024-10-02(18:45:51 +0000)
 
 ### Other
