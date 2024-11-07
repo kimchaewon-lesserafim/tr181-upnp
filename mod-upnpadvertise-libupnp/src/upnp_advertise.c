@@ -74,11 +74,9 @@
 #include <amxm/amxm.h>
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include "upnp_advertise.h"
 
 #define ME "advert-libupnp"
-#define BASE_RESTART_TIME 1000
-#define MAX_RESTART_TIME 32000
-#define UPNPADVERT_FIREWALL_LISTEN_RULE "tr181-upnpadvert-listen"
 
 static amxm_module_t* mod = NULL;
 static amxc_var_t root_devices;
@@ -89,8 +87,34 @@ static amxc_string_t intf;
 static amxp_timer_t* restart_timer;
 static uint32_t restart_time = BASE_RESTART_TIME;
 
-int _start_advertising(void);
-int _stop_advertising(void);
+//GCOV_EXCL_START trampoline function not to be covered
+static int _add_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_var_t* ret) {
+    int rv = -1;
+
+    rv = add_rootdevice(args);
+    amxc_var_set_bool(ret, rv == 0);
+    return rv;
+}
+
+static int _del_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_var_t* ret) {
+    int rv = -1;
+
+    rv = del_rootdevice(args);
+    amxc_var_set_bool(ret, rv == 0);
+    return rv;
+}
+
+static void lan_addr_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
+    set_advertise_intf_name(GET_CHAR(data, NULL));
+    if(start_requested) {
+        start_advertising();
+    }
+}
+
+static int _init_config(UNUSED const char* sig_name, amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    init_config(args);
+    return 0;
+}
 
 static int upnp_rootdevice_event(UNUSED Upnp_EventType EventType, UNUSED const void* Event, UNUSED void* Cookie) {
     SAH_TRACEZ_WARNING(ME, "Event rootdevice %d isn't supported", EventType);
@@ -98,54 +122,22 @@ static int upnp_rootdevice_event(UNUSED Upnp_EventType EventType, UNUSED const v
 }
 
 static void restart_advertising(UNUSED amxp_timer_t* timer, UNUSED void* priv) {
-    _start_advertising();
+    start_advertising();
 }
 
-static void generate_miniupnpd_uuid(char* uuid) {
-    int fd = -1;
-    int retval;
-    char buf[33] = {0};
+static int _start_advertising(UNUSED const char* sig_name, UNUSED amxc_var_t* args, amxc_var_t* ret) {
+    int rv = 0;
 
-    fd = open("/proc/sys/kernel/random/uuid", O_RDONLY);
-    when_true(fd == -1, exit);
-    retval = read(fd, buf, 32);
-    if(retval == 32) {
-        snprintf(uuid, 64, "uuid:%s", buf);
-    }
-    close(fd);
-exit:
-    return;
+    rv = start_advertising();
+    amxc_var_set_bool(ret, rv == 0);
+    return rv;
 }
 
-static int amxc_var_to_xml_string(amxc_var_t* var, amxc_string_t* output) {
-    int rv = -1;
+static int _stop_advertising(UNUSED const char* sig_name, UNUSED amxc_var_t* args, amxc_var_t* ret) {
+    int rv = 0;
 
-    when_false(amxc_var_type_of(var) == AMXC_VAR_ID_HTABLE, exit);
-    amxc_var_for_each(value, var) {
-        if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
-            amxc_string_appendf(output, "<%s>", amxc_var_key(value));
-            amxc_var_to_xml_string(value, output);
-            amxc_string_appendf(output, "</%s>", amxc_var_key(value));
-        } else if(amxc_var_type_of(value) == AMXC_VAR_ID_LIST) {
-            amxc_var_for_each(elem, value) {
-                amxc_string_appendf(output, "<%s>", amxc_var_key(value));
-                amxc_var_to_xml_string(elem, output);
-                if(strcmp(amxc_var_key(value), "device") == 0) {
-                    char uuid[64] = {0};
-
-                    generate_miniupnpd_uuid(uuid);
-                    amxc_string_appendf(output, "<UDN>%s</UDN>", uuid);
-                }
-                amxc_string_appendf(output, "</%s>", amxc_var_key(value));
-            }
-        } else {
-            amxc_string_appendf(output, "<%s>", amxc_var_key(value));
-            amxc_string_appendf(output, "%s", amxc_var_constcast(cstring_t, value));
-            amxc_string_appendf(output, "</%s>", amxc_var_key(value));
-        }
-    }
-    rv = 0;
-exit:
+    rv = stop_advertising();
+    amxc_var_set_bool(ret, rv == 0);
     return rv;
 }
 
@@ -180,14 +172,95 @@ static void destroy_upnp_firewall_rule(const char* id) {
     amxc_var_clean(&ret);
 }
 
-int _start_advertising(void) {
+static AMXM_CONSTRUCTOR _module_init(void) {
+    amxm_shared_object_t* so = NULL;
+    int rv = -1;
+
+    so = amxm_so_get_current();
+    when_null(so, exit);
+
+    rv = amxm_module_register(&mod, so, "upnpadvertise");
+    when_false(0 == rv, exit);
+
+    rv = amxm_module_add_function(mod, "start_advertising", _start_advertising);
+    rv += amxm_module_add_function(mod, "stop_advertising", _stop_advertising);
+    rv += amxm_module_add_function(mod, "add_rootdevice", _add_rootdevice);
+    rv += amxm_module_add_function(mod, "del_rootdevice", _del_rootdevice);
+    rv += amxm_module_add_function(mod, "init", _init_config);
+    if(rv != 0) {
+        SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
+    }
+    module_init();
+exit:
+    return rv;
+}
+
+static AMXM_DESTRUCTOR _module_exit(void) {
+    module_exit();
+    return 0;
+}
+//GCOV_EXCL_STOP
+
+void set_advertise_intf_name(const char* name) {
+    amxc_string_set(&intf, name);
+}
+
+static void generate_miniupnpd_uuid(char* uuid) {
+    int fd = -1;
+    int retval;
+    char buf[33] = {0};
+
+    fd = open("/proc/sys/kernel/random/uuid", O_RDONLY);
+    when_true(fd == -1, exit);
+    retval = read(fd, buf, 32);
+    if(retval == 32) {
+        snprintf(uuid, 64, "uuid:%s", buf);
+    }
+    close(fd);
+exit:
+    return;
+}
+
+int amxc_var_to_xml_string(amxc_var_t* var, amxc_string_t* output) {
+    int rv = -1;
+
+    when_false(amxc_var_type_of(var) == AMXC_VAR_ID_HTABLE, exit);
+    amxc_var_for_each(value, var) {
+        if(amxc_var_type_of(value) == AMXC_VAR_ID_HTABLE) {
+            amxc_string_appendf(output, "<%s>", amxc_var_key(value));
+            amxc_var_to_xml_string(value, output);
+            amxc_string_appendf(output, "</%s>", amxc_var_key(value));
+        } else if(amxc_var_type_of(value) == AMXC_VAR_ID_LIST) {
+            amxc_var_for_each(elem, value) {
+                amxc_string_appendf(output, "<%s>", amxc_var_key(value));
+                amxc_var_to_xml_string(elem, output);
+                if(strcmp(amxc_var_key(value), "device") == 0) {
+                    char uuid[64] = {0};
+
+                    generate_miniupnpd_uuid(uuid);
+                    amxc_string_appendf(output, "<UDN>%s</UDN>", uuid);
+                }
+                amxc_string_appendf(output, "</%s>", amxc_var_key(value));
+            }
+        } else {
+            amxc_string_appendf(output, "<%s>", amxc_var_key(value));
+            amxc_string_appendf(output, "%s", amxc_var_constcast(cstring_t, value));
+            amxc_string_appendf(output, "</%s>", amxc_var_key(value));
+        }
+    }
+    rv = 0;
+exit:
+    return rv;
+}
+
+int start_advertising(void) {
     int rv = -1;
     UpnpDevice_Handle upnp_hnd = -1;
 
     when_true_status(amxc_string_text_length(&intf) == 0, exit, start_requested = true);
     start_requested = false;
     if(advertising) {
-        _stop_advertising();
+        stop_advertising();
     }
     when_null(GETI_ARG(&root_devices, 0), exit);
     rv = UpnpInit2(amxc_string_get(&intf, 0), 0);
@@ -232,15 +305,8 @@ exit:
     return rv;
 }
 
-static int start_advertising(UNUSED const char* sig_name, UNUSED amxc_var_t* args, amxc_var_t* ret) {
-    int rv = 0;
 
-    rv = _start_advertising();
-    amxc_var_set_bool(ret, rv == 0);
-    return rv;
-}
-
-int _stop_advertising(void) {
+int stop_advertising(void) {
     int rv = 0;
 
     rv = UpnpFinish();
@@ -250,15 +316,7 @@ int _stop_advertising(void) {
     return rv;
 }
 
-static int stop_advertising(UNUSED const char* sig_name, UNUSED amxc_var_t* args, amxc_var_t* ret) {
-    int rv = 0;
-
-    rv = _stop_advertising();
-    amxc_var_set_bool(ret, rv == 0);
-    return rv;
-}
-
-static int add_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_var_t* ret) {
+int add_rootdevice(amxc_var_t* args) {
     int rv = -1;
     const char* id = NULL;
 
@@ -275,11 +333,10 @@ static int add_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_va
     amxc_var_add_key(amxc_htable_t, &root_devices, id, amxc_var_constcast(amxc_htable_t, GET_ARG(args, "rootdevice")));
     rv = 0;
 exit:
-    amxc_var_set_bool(ret, rv == 0);
     return rv;
 }
 
-static int del_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_var_t* ret) {
+int del_rootdevice(amxc_var_t* args) {
     int rv = -1;
     const char* id = NULL;
 
@@ -294,60 +351,34 @@ static int del_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_va
     }
     rv = 0;
 exit:
-    amxc_var_set_bool(ret, rv == 0);
     return rv;
 }
 
-static void lan_addr_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
-    amxc_string_set(&intf, GET_CHAR(data, NULL));
-    if(start_requested) {
-        _start_advertising();
-    }
-}
+void init_config(amxc_var_t* config) {
+    when_not_null(plugin_config, exit);
+    when_null(config, exit);
 
-static int init_config(UNUSED const char* sig_name, amxc_var_t* args, UNUSED amxc_var_t* ret) {
-    if(plugin_config) {
-        return 0;
-    }
     amxc_var_new(&plugin_config);
-    amxc_var_copy(plugin_config, args);
+    amxc_var_copy(plugin_config, config);
     netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), "mod-upnpadvertise-libupnp", "NetDevName", "(ipv4 || ipv6)", "down", lan_addr_changed, NULL);
-    return 0;
+
+exit:
+    return;
 }
 
-static AMXM_CONSTRUCTOR module_init(void) {
-    amxm_shared_object_t* so = NULL;
-    int rv = -1;
-
-    so = amxm_so_get_current();
-    when_null(so, exit);
-
-    rv = amxm_module_register(&mod, so, "upnpadvertise");
-    when_false(0 == rv, exit);
-
-    rv = amxm_module_add_function(mod, "start_advertising", start_advertising);
-    rv += amxm_module_add_function(mod, "stop_advertising", stop_advertising);
-    rv += amxm_module_add_function(mod, "add_rootdevice", add_rootdevice);
-    rv += amxm_module_add_function(mod, "del_rootdevice", del_rootdevice);
-    rv += amxm_module_add_function(mod, "init", init_config);
-    if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to add functions to module");
-    }
+void module_init(void) {
     amxc_var_init(&root_devices);
     amxc_string_init(&intf, 0);
     amxc_var_set_type(&root_devices, AMXC_VAR_ID_HTABLE);
     amxp_timer_new(&restart_timer, restart_advertising, NULL);
-exit:
-    return rv;
 }
 
-static AMXM_DESTRUCTOR module_exit(void) {
+void module_exit(void) {
     if(advertising) {
-        _stop_advertising();
+        stop_advertising();
     }
     amxc_var_clean(&root_devices);
     amxc_var_delete(&plugin_config);
     amxp_timer_delete(&restart_timer);
     amxc_string_clean(&intf);
-    return 0;
 }

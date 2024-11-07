@@ -181,6 +181,7 @@ static void resolve_dm_values(amxc_var_t* dm_resolved_values) {
     amxc_var_t* dm_values = GET_ARG(get_config(), "dm_values");
 
     when_null(dm_values, exit);
+    when_null(dm_resolved_values, exit);
     amxc_var_set_type(dm_resolved_values, AMXC_VAR_ID_HTABLE);
     amxc_var_for_each(dm_value, dm_values) {
         amxd_status_t status;

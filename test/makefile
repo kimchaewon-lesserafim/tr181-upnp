@@ -2,12 +2,14 @@ PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu
 MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := $(wildcard tr181_upnp_*)
 MODDIRS := $(wildcard common/mod-*)
+MODULES_DIR := $(wildcard ../mod-upnp*)
 OBJDIR = ../output/$(MACHINE)/coverage
 COVERREPORT = report
 
 run: $(OBJDIR)/ | mod-upnp-uci
 	@for dir in $(MODDIRS); do make -C $$dir || exit -1; done
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
+	@for dir in $(MODULES_DIR); do make -C $$dir/tests $@ || true; done
 	@rm -rf $(OBJDIR)/test* $(OBJDIR)/dummy* $(OBJDIR)/common* $(OBJDIR)/mock*
 	@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
 
