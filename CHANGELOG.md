@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.0 - 2024-11-08(11:57:05 +0000)
+
+### New
+
+- - Extender advertisement via UPnP/SSDP
+
 ## Release v0.10.18 - 2024-11-05(12:49:19 +0000)
 
 ### Other
