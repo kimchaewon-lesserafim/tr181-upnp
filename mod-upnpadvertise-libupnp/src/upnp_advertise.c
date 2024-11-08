@@ -86,6 +86,7 @@ static amxc_var_t* plugin_config = NULL;
 static amxc_string_t intf;
 static amxp_timer_t* restart_timer;
 static uint32_t restart_time = BASE_RESTART_TIME;
+static netmodel_query_t* lan_addr_query = NULL;
 
 //GCOV_EXCL_START trampoline function not to be covered
 static int _add_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_var_t* ret) {
@@ -105,8 +106,8 @@ static int _del_rootdevice(UNUSED const char* sig_name, amxc_var_t* args, amxc_v
 }
 
 static void lan_addr_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
-    set_advertise_intf_name(GET_CHAR(data, NULL));
-    if(start_requested) {
+    set_advertise_intf_name(GETP_CHAR(data, "0.NetDevName"));
+    if(start_requested || advertising) {
         start_advertising();
     }
 }
@@ -202,7 +203,7 @@ static AMXM_DESTRUCTOR _module_exit(void) {
 //GCOV_EXCL_STOP
 
 void set_advertise_intf_name(const char* name) {
-    amxc_string_set(&intf, name);
+    amxc_string_setf(&intf, "%s", name);
 }
 
 static void generate_miniupnpd_uuid(char* uuid) {
@@ -360,8 +361,7 @@ void init_config(amxc_var_t* config) {
 
     amxc_var_new(&plugin_config);
     amxc_var_copy(plugin_config, config);
-    netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), "mod-upnpadvertise-libupnp", "NetDevName", "(ipv4 || ipv6)", "down", lan_addr_changed, NULL);
-
+    lan_addr_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), "mod-upnpadvertise-libupnp", "", "down", lan_addr_changed, NULL);
 exit:
     return;
 }
@@ -376,6 +376,10 @@ void module_init(void) {
 void module_exit(void) {
     if(advertising) {
         stop_advertising();
+    }
+    if(lan_addr_query != NULL) {
+        netmodel_closeQuery(lan_addr_query);
+        lan_addr_query = NULL;
     }
     amxc_var_clean(&root_devices);
     amxc_var_delete(&plugin_config);

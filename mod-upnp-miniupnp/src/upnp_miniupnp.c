@@ -97,6 +97,7 @@ static char* miniupnpd_uuid = NULL;
 static amxp_subproc_t* miniupnpd_proc = NULL;
 static netmodel_query_t* lan_query = NULL;
 static netmodel_query_t* wan_ip_query = NULL;
+static netmodel_query_t* lan_ip_query = NULL;
 static netmodel_query_t* wan_query = NULL;
 static netmodel_query_t* wan6_query = NULL;
 static amxc_var_t* plugin_config = NULL;
@@ -253,8 +254,14 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
 }
 
 static void network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, void* priv) {
+    const char* network = (const char*) priv;
+
     SAH_TRACEZ_INFO(ME, "%s IP changed", (const char*) priv);
-    amxp_timer_start(reload_timer, DELAY_RESTART);
+    if((network != NULL) && (strcmp(network, "WAN") == 0)) {
+        amxp_timer_start(reload_timer, DELAY_RESTART);
+    } else {
+        amxp_timer_start(restart_timer, DELAY_RESTART);
+    }
 }
 
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
@@ -282,6 +289,7 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
     wan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "global", "down", network_ip_changed, (void*) "WAN");
+    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "global", "down", network_ip_changed, (void*) "LAN");
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
 }
@@ -291,6 +299,8 @@ static void stop_netmodel_callback(void) {
     lan_query = NULL;
     netmodel_closeQuery(wan_ip_query);
     wan_ip_query = NULL;
+    netmodel_closeQuery(lan_ip_query);
+    lan_ip_query = NULL;
     netmodel_closeQuery(wan_query);
     wan_query = NULL;
     netmodel_closeQuery(wan6_query);
