@@ -260,7 +260,7 @@ static void network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_va
     if((network != NULL) && (strcmp(network, "WAN") == 0)) {
         amxp_timer_start(reload_timer, DELAY_RESTART);
     } else {
-        amxp_timer_start(restart_timer, DELAY_RESTART);
+        amxp_timer_start(reload_timer, DELAY_RESTART);
     }
 }
 
