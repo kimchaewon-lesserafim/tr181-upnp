@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.3 - 2024-11-28(10:49:20 +0000)
+
+### Fixes
+
+- - [UPnP] DUT Not Announced as UPnP Device on LAN Side After HGW IP Update
+
 ## Release v0.11.2 - 2024-11-19(10:55:40 +0000)
 
 ## Release v0.11.1 - 2024-11-09(11:40:50 +0000)
