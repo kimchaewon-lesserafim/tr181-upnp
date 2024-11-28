@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.4 - 2024-11-28(11:27:50 +0000)
+
+### Changes
+
+- - [CDROUTER][UPnP] ConnectionStatus value in NOTIFY event is NOT correctly updated after WAN connectivity Loss
+
 ## Release v0.11.3 - 2024-11-28(10:49:20 +0000)
 
 ### Fixes

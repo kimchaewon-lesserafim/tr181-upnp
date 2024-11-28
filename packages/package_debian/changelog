@@ -1,3 +1,9 @@
+tr181-upnp (0.11.4) unstable; urgency=medium
+
+  * - [CDROUTER][UPnP] ConnectionStatus value in NOTIFY event is NOT correctly updated after WAN connectivity Loss
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 28 Nov 2024 11:27:51 +0000
+
 tr181-upnp (0.11.3) unstable; urgency=medium
 
   * - [UPnP] DUT Not Announced as UPnP Device on LAN Side After HGW IP Update
