@@ -45,12 +45,12 @@
     };
 
 // default value(s) for Device.IP.Interface reference
-    ip_intf_lo = "Device.IP.Interface.1.";
-    ip_intf_wan = "Device.IP.Interface.2.";
-    ip_intf_lan = "Device.IP.Interface.3.";
-    ip_intf_guest = "Device.IP.Interface.4.";
-    ip_intf_lcm = "Device.IP.Interface.5.";
-    logical_intf_wan = "Device.Logical.Interface.1.";
+    ip_intf_lo = "Device.IP.Interface.1";
+    ip_intf_wan = "Device.IP.Interface.2";
+    ip_intf_lan = "Device.IP.Interface.3";
+    ip_intf_guest = "Device.IP.Interface.4";
+    ip_intf_lcm = "Device.IP.Interface.5";
+    logical_intf_wan = "Device.Logical.Interface.1";
 }
 #include "global_ip_interfaces.odl";
 

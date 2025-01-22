@@ -239,8 +239,9 @@
              *
              * @version 1.0
              */
-            %persistent string UPnPInterface = "${logical_intf_wan}";
-
+            %persistent string UPnPInterface = "${logical_intf_wan}" {
+                on action write call set_object_ref_simple;
+            }
 
             /**
              * Enable the forwarding on private/reserved address

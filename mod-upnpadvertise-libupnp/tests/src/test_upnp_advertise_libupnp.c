@@ -80,7 +80,7 @@ static amxo_parser_t* parser = NULL;
 static amxd_dm_t* dm = NULL;
 
 int test_setup(UNUSED void** state) {
-    const char* odl = "%config { ip_intf_lan = \"Device.IP.Interface.3.\"; } include \"../examples/tr181-upnp_advertised_devices.odl\";";
+    const char* odl = "%config { ip_intf_lan = \"Device.IP.Interface.3\"; } include \"../examples/tr181-upnp_advertised_devices.odl\";";
     amxd_object_t* root = NULL;
     int retval = 0;
 
