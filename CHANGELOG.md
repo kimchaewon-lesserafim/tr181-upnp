@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.12.0 - 2025-01-27(08:37:16 +0000)
+
+### Other
+
+- [Terminating dot][tr181] fix UPNP
+- adapt synt to prpl-foundation
+
 ## Release v0.11.5 - 2025-01-03(15:41:13 +0000)
 
 ## Release v0.11.4 - 2024-11-28(11:27:50 +0000)
