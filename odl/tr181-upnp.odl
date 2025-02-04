@@ -55,6 +55,7 @@
 #include "global_ip_interfaces.odl";
 
 import "${name}.so" as "${name}";
+import "mod-dmext.so";
 
 #include "${name}_vendorcfg.odl";
 include "${name}_definition.odl";
