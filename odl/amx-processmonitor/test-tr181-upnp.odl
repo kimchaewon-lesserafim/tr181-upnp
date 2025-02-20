@@ -1,0 +1,14 @@
+%populate {
+    object ProcessMonitor.Test {
+        instance add ("tr181-upnp") {
+            parameter Name = "tr181-upnp";
+            parameter Type = "Plugin";
+            parameter Subject = "UPnP";
+            parameter MaxFailNum = 1;
+            parameter MaxFailDuration = -1;
+            parameter FailAction = "RESTART";
+            parameter TestInterval = 5;
+            parameter TestResetInterval = 3600;
+        }
+    }
+}
