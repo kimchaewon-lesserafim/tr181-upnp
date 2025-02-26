@@ -1,8 +1,2 @@
-variables:
-  PC_PACKAGE_DEPS: libamxb libamxc libamxd libamxo libamxp libamxm sah-lib-sahtrace-dev libnetmodel libupnp-dev
-  PC_DOC_CHECK: "on"
-  BUILD_TARGET: tr181-upnp
-  COMPONENT_EXTRA_TOOLS: "amxo-cg amxo-xml-to"
-
 include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
+  - remote: 'https://gitlab.com/prpl-foundation/tooling/yml-templates/raw/main/.component-pipeline.yml'
