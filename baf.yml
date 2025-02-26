@@ -1,0 +1,159 @@
+name: tr181-upnp
+
+short_description: "upnp manager"
+long_description: ""
+
+type: plugin
+category: amx
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-upnp"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_TR181_UPNP:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible upnp manager"
+  CONFIG_SAH_AMX_TR181_UPNP_ORDER:
+    depends: CONFIG_SAH_AMX_TR181_UPNP
+    default: 80
+    type: int
+    description: "Start up order for the tr181 upnp manager"
+  CONFIG_SAH_AMX_TR181_UPNP_RUN_AS_USER:
+    depends: CONFIG_SAH_AMX_TR181_UPNP
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the tr181-upnp plugin"
+  CONFIG_SAH_AMX_TR181_UPNP_RUN_AS_GROUP:
+    depends: CONFIG_SAH_AMX_TR181_UPNP
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the tr181-upnp plugin"
+  CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP:
+    depends: CONFIG_SAH_AMX_TR181_UPNP
+    default: y
+    type: bool
+    description: "Build the upnp advertise module for tr181-upnp using libupnp"
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "mod-upnp-uci/src"
+    - directory: "mod-upnp-miniupnp/src"
+    - directory: "mod-upnpadvertise-libupnp/src"
+      only: CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "test"
+    - directory: "doc"
+    - directory: "mod-upnp-uci/src"
+    - directory: "mod-upnp-miniupnp/src"
+    - directory: "mod-upnpadvertise-libupnp/src"
+    - directory: "odl"
+  doc:
+    - directory: "doc"
+      target: "doc"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0755"
+    version: False
+  - source: "output/$(MACHINE)/mod-upnp-uci.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-uci.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-upnp-miniupnp.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-upnp-miniupnp.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-upnpadvertise-libupnp.so"
+    destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-upnpadvertise-libupnp.so"
+    permissions: "0644"
+    only: CONFIG_SAH_AMX_TR181_UPNP_MOD_UPNPADVERTISE_LIBUPNP
+    version: False
+
+  - source: "odl/$(COMPONENT).odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_vendorcfg.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_vendorcfg.odl"
+    permissions: "0644"
+  - source: "odl/defaults.d/*.odl"
+    destination: "/etc/amx/$(COMPONENT)/defaults.d/"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_mapping.odl"
+    destination: "/etc/amx/tr181-device/extensions/01_device-upnp_mapping.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_caps.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+    permissions: "0644"
+
+  - source: "acl/$(COMPONENT).json"
+    destination: "/usr/share/acl.d/$(COMPONENT).json"
+    permissions: "0644"
+
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    debug:
+      order: $(CONFIG_SAH_AMX_TR181_UPNP_ORDER)
+    init:
+      start: $(CONFIG_SAH_AMX_TR181_UPNP_ORDER)
+      stop: $(CONFIG_SAH_AMX_TR181_UPNP_ORDER)
+
+dependencies:
+  compile:
+  - name: "libamxb"
+    min: "*"
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxm"
+    min: "*"
+  - name: "libnetmodel"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "libupnp"
+    min: "*"
+
+  runtime:
+  - name: "libamxb"
+  - name: "libamxc"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libamxp"
+  - name: "libamxm"
+  - name: "libnetmodel"
+  - name: "libsahtrace"
+  - name: "amxrt"
+  - name: "mod-fw-amx"
+  - name: "rpcd"
+  - name: "libupnp"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT)_definition.odl"
