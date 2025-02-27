@@ -88,7 +88,7 @@ int test_setup(UNUSED void** state) {
     int retval = 0;
     const char* odl =
         "%config {"
-        "    prefix_ = \"X_PRPL-COM_\";"
+        "    global_vendor_prefix_ = \"X_TEST-COM_\";"
         "    include-dirs = ["
         "        \"../../odl/\""
         "    ];"
