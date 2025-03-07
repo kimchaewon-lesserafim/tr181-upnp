@@ -1,3 +1,10 @@
+tr181-upnp (0.14.0) unstable; urgency=medium
+
+  * Replace X_PRPL-COM by X_PRPLWARE-COM
+  * - Replace X_PRPL-COM by X_PRPLWARE-COM
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 07 Mar 2025 17:40:22 +0000
+
 tr181-upnp (0.13.0) unstable; urgency=medium
 
   * [tr181-upnp] Add tr181-upnp to process monitor
