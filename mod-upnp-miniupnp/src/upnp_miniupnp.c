@@ -122,15 +122,14 @@ exit:
 static int create_miniupnpd_conf_file(void) {
     int fd = open(MINIUPNP_CONF_FILE, O_CREAT | O_TRUNC | O_WRONLY, 0644);
     int retval = -1;
-    amxc_array_t* uris = NULL;
-    amxc_var_t* backends = GET_ARG(plugin_config, "backends");
     amxc_string_t buffer;
+    amxc_var_t tmp_csv;
     bool enable_natpmp = false;
     bool enable_ipv6 = false;
     bool allow_reserved_addr = false;
 
     amxc_string_init(&buffer, 0);
-    uris = amxb_list_uris();
+    amxc_var_init(&tmp_csv);
     when_true(fd == -1, exit);
     free(miniupnpd_uuid);
     miniupnpd_uuid = NULL;
@@ -154,18 +153,12 @@ static int create_miniupnpd_conf_file(void) {
     amxc_string_appendf(&buffer, alt_com ? "bitrate_up=%d\n" : "bitrate_upload=%d\n", bitrate_up * 1024 * 8);
     amxc_string_appendf(&buffer, "port=%d\n", miniupnpd_port);
     amxc_string_appendf(&buffer, "uuid=%s\n", miniupnpd_uuid);
-    for(uint32_t i = 0; i < amxc_array_size(uris); ++i) {
-        if((amxc_array_get_data_at(uris, i) != NULL) && strstr((const char*) amxc_array_get_data_at(uris, i), "ubus")) {
-            amxc_string_appendf(&buffer, "ubus_sock_url=%s\n", (const char*) amxc_array_get_data_at(uris, i));
-            break;
-        }
-    }
-    amxc_var_for_each(backend, backends) {
-        if((GET_CHAR(backend, NULL) != NULL) && strstr(GET_CHAR(backend, NULL), "ubus")) {
-            amxc_string_appendf(&buffer, "ubus_backend_url=%s\n", GET_CHAR(backend, NULL));
-            break;
-        }
-    }
+    amxc_var_copy(&tmp_csv, GET_ARG(plugin_config, "backends"));
+    amxc_var_cast(&tmp_csv, AMXC_VAR_ID_CSV_STRING);
+    amxc_string_appendf(&buffer, "amx_backend_urls=%s\n", amxc_var_constcast(cstring_t, &tmp_csv));
+    amxc_var_copy(&tmp_csv, GET_ARG(plugin_config, "uris"));
+    amxc_var_cast(&tmp_csv, AMXC_VAR_ID_CSV_STRING);
+    amxc_string_appendf(&buffer, "amx_sock_urls=%s\n", amxc_var_constcast(cstring_t, &tmp_csv));
     if((GET_CHAR(external_config, "ext_stun_host") != NULL) && (GET_CHAR(external_config, "ext_stun_host")[0] != '\0')) {
         amxc_string_appendf(&buffer, "%s\n", "ext_perform_stun=yes");
         amxc_string_appendf(&buffer, "ext_stun_host=%s\n", GET_CHAR(external_config, "ext_stun_host"));
@@ -212,7 +205,7 @@ static int create_miniupnpd_conf_file(void) {
     when_true(retval != (int) amxc_string_text_length(&buffer), exit);
     retval = 0;
 exit:
-    amxc_array_delete(&uris, NULL);
+    amxc_var_clean(&tmp_csv);
     amxc_string_clean(&buffer);
     return retval;
 }
