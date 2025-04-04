@@ -205,13 +205,27 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_t device_info;
     amxc_var_t params;
 
+    amxc_string_t manufacturer_url_path;
+    amxc_string_t model_description_path;
+    amxc_string_t model_url_path;
+
+    amxc_string_init(&manufacturer_url_path, 0);
+    amxc_string_init(&model_description_path, 0);
+    amxc_string_init(&model_url_path, 0);
+
+
+    amxc_string_setf(&manufacturer_url_path, "0.'DeviceInfo.'.%sManufacturerURL", GET_CHAR(get_config(), "global_vendor_prefix_"));
+    amxc_string_setf(&model_description_path, "0.'DeviceInfo.'.%sModelDescription", GET_CHAR(get_config(), "global_vendor_prefix_"));
+    amxc_string_setf(&model_url_path, "0.'DeviceInfo.'.%sModelURL", GET_CHAR(get_config(), "global_vendor_prefix_"));
+
+
     amxc_var_init(&params);
     amxc_var_init(&device_info);
 
     obj_device = amxd_dm_findf(get_dm(), "UPnP.Device.");
-    obj_config = amxd_dm_findf(get_dm(), "UPnP.%sIGDConfig.", GET_CHAR(get_config(), "prefix_"));
+    obj_config = amxd_dm_findf(get_dm(), "UPnP.%sIGDConfig.", GET_CHAR(get_config(), "global_vendor_prefix_"));
     when_null_trace(obj_device, exit, ERROR, "Could not get UPnP.Device object");
-    when_null_trace(obj_config, exit, ERROR, "Could not get UPnP.%sIGDConfig object", GET_CHAR(get_config(), "prefix_"));
+    when_null_trace(obj_config, exit, ERROR, "Could not get UPnP.%sIGDConfig object", GET_CHAR(get_config(), "global_vendor_prefix_"));
     when_null_trace(args, exit, ERROR, "args is NULL, can't use it");
 
     amxd_object_get_params(obj_device, &params, amxd_dm_access_private);
@@ -230,16 +244,19 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_set_key(args, "enable_ipv6", GET_ARG(&params, "EnableIPv6"), AMXC_VAR_FLAG_COPY);
     add_vendorcfg_param(args, &device_info, "friendly_name", "0.'DeviceInfo.'.FriendlyName");
     add_vendorcfg_param(args, &device_info, "manufacturer_name", "0.'DeviceInfo.'.Manufacturer");
-    add_vendorcfg_param(args, &device_info, "manufacturer_url", "0.'DeviceInfo.'.X_PRPL-COM_ManufacturerURL");
+    add_vendorcfg_param(args, &device_info, "manufacturer_url", amxc_string_get(&manufacturer_url_path, 0));
     add_vendorcfg_param(args, &device_info, "model_name", "0.'DeviceInfo.'.ModelName");
-    add_vendorcfg_param(args, &device_info, "model_description", "0.'DeviceInfo.'.X_PRPL-COM_ModelDescription");
-    add_vendorcfg_param(args, &device_info, "model_url", "0.'DeviceInfo.'.X_PRPL-COM_ModelURL");
+    add_vendorcfg_param(args, &device_info, "model_description", amxc_string_get(&model_description_path, 0));
+    add_vendorcfg_param(args, &device_info, "model_url", amxc_string_get(&model_url_path, 0));
     add_vendorcfg_param(args, &device_info, "model_number", "0.'DeviceInfo.'.ModelNumber");
     add_vendorcfg_param(args, &device_info, "serial", "0.'DeviceInfo.'.SerialNumber");
 
 exit:
     amxc_var_clean(&params);
     amxc_var_clean(&device_info);
+    amxc_string_clean(&manufacturer_url_path);
+    amxc_string_clean(&model_description_path);
+    amxc_string_clean(&model_url_path);
     return;
 }
 
