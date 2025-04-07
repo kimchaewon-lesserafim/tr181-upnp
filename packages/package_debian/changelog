@@ -1,3 +1,9 @@
+tr181-upnp (0.14.1) unstable; urgency=medium
+
+  * - [UPnP][REG]The DUT Advertise WANIPConnection instead of WANPPPConnection
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Apr 2025 15:02:16 +0000
+
 tr181-upnp (0.14.0) unstable; urgency=medium
 
   * Replace X_PRPL-COM by X_PRPLWARE-COM
