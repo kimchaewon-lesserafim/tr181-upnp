@@ -254,14 +254,8 @@ static void lan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
 }
 
 static void network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, void* priv) {
-    const char* network = (const char*) priv;
-
     SAH_TRACEZ_INFO(ME, "%s IP changed", (const char*) priv);
-    if((network != NULL) && (strcmp(network, "WAN") == 0)) {
-        amxp_timer_start(reload_timer, DELAY_RESTART);
-    } else {
-        amxp_timer_start(reload_timer, DELAY_RESTART);
-    }
+    amxp_timer_start(reload_timer, DELAY_RESTART);
 }
 
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
