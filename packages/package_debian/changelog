@@ -1,3 +1,8 @@
+tr181-upnp (0.14.2) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 23 Apr 2025 12:15:13 +0000
+
 tr181-upnp (0.14.1) unstable; urgency=medium
 
   * - [UPnP][REG]The DUT Advertise WANIPConnection instead of WANPPPConnection
