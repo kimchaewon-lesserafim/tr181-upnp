@@ -192,7 +192,7 @@
          * UPnPIGD configuration parameters set.
          * @version 1.0
          */
-        %persistent object '${prefix_}IGDConfig' {
+        %persistent object '${global_vendor_prefix_}IGDConfig' {
             /**
              * Perform a STUN using the server URL in this parameter.
              * If this parameter is empty STUN is deactivated.
@@ -263,5 +263,5 @@
     on event "dm:object-changed" call igd_changed
         filter 'path matches "UPnP\.Device\.$" && (contains("parameters.UPnPIGD") || contains("parameters.Enable"))';
     on event "dm:object-changed" call igd_changed
-        filter 'path matches "UPnP\.${prefix_}IGDConfig\.$"';
+        filter 'path matches "UPnP\.${global_vendor_prefix_}IGDConfig\.$"';
 }
