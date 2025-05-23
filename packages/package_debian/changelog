@@ -1,3 +1,9 @@
+tr181-upnp (0.14.3) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 15:10:58 +0000
+
 tr181-upnp (0.14.2) unstable; urgency=medium
 
 
