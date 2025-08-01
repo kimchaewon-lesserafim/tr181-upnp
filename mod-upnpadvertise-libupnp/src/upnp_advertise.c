@@ -3,6 +3,7 @@
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
 ** SPDX-FileCopyrightText: Copyright (c) 2024 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 Inango
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -209,12 +210,12 @@ void set_advertise_intf_name(const char* name) {
 static void generate_miniupnpd_uuid(char* uuid) {
     int fd = -1;
     int retval;
-    char buf[33] = {0};
+    char buf[37] = {0};
 
     fd = open("/proc/sys/kernel/random/uuid", O_RDONLY);
     when_true(fd == -1, exit);
-    retval = read(fd, buf, 32);
-    if(retval == 32) {
+    retval = read(fd, buf, sizeof(buf) - 1);
+    if(retval == sizeof(buf) - 1) {
         snprintf(uuid, 64, "uuid:%s", buf);
     }
     close(fd);
