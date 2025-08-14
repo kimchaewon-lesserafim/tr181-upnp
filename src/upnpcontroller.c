@@ -3,6 +3,7 @@
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
 ** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 Inango
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -242,6 +243,7 @@ static void get_igd_config(amxc_var_t* args) {
     amxc_var_set_key(args, "allow_reserved_addr", GET_ARG(&params, "AllowReservedAddr"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "upnp_amx_wan_interface", GET_ARG(&params, "UPnPInterface"), AMXC_VAR_FLAG_COPY);
     amxc_var_set_key(args, "enable_ipv6", GET_ARG(&params, "EnableIPv6"), AMXC_VAR_FLAG_COPY);
+    amxc_var_set_key(args, "wan_access_provider", GET_ARG(&params, "WANAccessProvider"), AMXC_VAR_FLAG_COPY);
     add_vendorcfg_param(args, &device_info, "friendly_name", "0.'DeviceInfo.'.FriendlyName");
     add_vendorcfg_param(args, &device_info, "manufacturer_name", "0.'DeviceInfo.'.Manufacturer");
     add_vendorcfg_param(args, &device_info, "manufacturer_url", amxc_string_get(&manufacturer_url_path, 0));
