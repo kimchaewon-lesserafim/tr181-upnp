@@ -253,6 +253,14 @@
              * @version 1.0
              */
              %persistent bool EnableIPv6 = true;
+
+            /**
+             * The name of the Service Provider providing link
+             * connectivity on the WAN interface.
+             *
+             * @version 1.0
+             */
+            %persistent string WANAccessProvider;
         }
     }
 }
