@@ -3,6 +3,7 @@
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
 ** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 Inango
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -69,7 +70,10 @@ extern "C"
 #endif
 
 #define MOD_NAME "mod-upnp-miniupnp"
+// non-persistent config location
 #define MINIUPNP_CONF_FILE "/var/etc/miniupnpd.conf"
+// persistent override config location (for UUID)
+#define MINIUPNP_CONF_OVERRIDE_FILE "/etc/miniupnpd.conf.override"
 #define MINIUPNP_CONF_VERSION "2.3.3"
 
 #ifdef __cplusplus
