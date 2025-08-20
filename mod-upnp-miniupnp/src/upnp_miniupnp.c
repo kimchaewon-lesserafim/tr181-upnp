@@ -3,6 +3,7 @@
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
 ** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 Inango
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -106,12 +107,12 @@ static amxc_var_t* external_config = NULL;
 static void generate_miniupnpd_uuid(void) {
     int fd = -1;
     int retval;
-    char buf[33] = {0};
+    char buf[37] = {0};
 
     fd = open("/proc/sys/kernel/random/uuid", O_RDONLY);
     when_true(fd == -1, exit);
-    retval = read(fd, buf, 32);
-    if(retval == 32) {
+    retval = read(fd, buf, sizeof(buf) - 1);
+    if(retval == sizeof(buf) - 1) {
         miniupnpd_uuid = strdup(buf);
     }
     close(fd);
@@ -121,6 +122,7 @@ exit:
 
 static int create_miniupnpd_conf_file(void) {
     int fd = open(MINIUPNP_CONF_FILE, O_CREAT | O_TRUNC | O_WRONLY, 0644);
+    FILE* override_fd;
     int retval = -1;
     amxc_array_t* uris = NULL;
     amxc_var_t* backends = GET_ARG(plugin_config, "backends");
@@ -128,13 +130,33 @@ static int create_miniupnpd_conf_file(void) {
     bool enable_natpmp = false;
     bool enable_ipv6 = false;
     bool allow_reserved_addr = false;
+    char buf[256];
 
     amxc_string_init(&buffer, 0);
     uris = amxb_list_uris();
     when_true(fd == -1, exit);
     free(miniupnpd_uuid);
+
+    // Ensure that UUID is persistent across reboots
     miniupnpd_uuid = NULL;
-    generate_miniupnpd_uuid();
+    override_fd = fopen(MINIUPNP_CONF_OVERRIDE_FILE, "r");
+    if(override_fd == NULL) {
+        generate_miniupnpd_uuid();
+        override_fd = fopen(MINIUPNP_CONF_OVERRIDE_FILE, "w");
+        if(override_fd == NULL) {
+            SAH_TRACEZ_ERROR(ME, "Failed to open file for writing: %s", MINIUPNP_CONF_OVERRIDE_FILE);
+        } else {
+            fprintf(override_fd, "uuid=%s\n", miniupnpd_uuid);
+            fclose(override_fd);
+        }
+    } else {
+        fgets(buf, sizeof(buf), override_fd);
+        miniupnpd_uuid = malloc(37);
+        strncpy(miniupnpd_uuid, buf + strlen("uuid="), 36);
+        fscanf(override_fd, "uuid=%s\n", miniupnpd_uuid);
+        fclose(override_fd);
+    }
+
     enable_natpmp = GET_BOOL(external_config, "enable_natpmp");
     enable_ipv6 = GET_BOOL(external_config, "enable_ipv6");
     allow_reserved_addr = GET_BOOL(external_config, "allow_reserved_addr");
