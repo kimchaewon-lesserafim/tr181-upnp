@@ -3,6 +3,7 @@
 ** SPDX-License-Identifier: BSD-2-Clause-Patent
 **
 ** SPDX-FileCopyrightText: Copyright (c) 2022 SoftAtHome
+** SPDX-FileCopyrightText: Copyright (c) 2025 Inango
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -217,6 +218,23 @@ exit:
     return retval;
 }
 
+/**
+ * @brief Cleanup UPnP port mappings from firewall rules.
+ *
+ * This function removes all UPnP port mappings that were created by the
+ * miniupnpd service, these mappings are identified by their origin being either
+ * "UPnP" or deprecated "UPnP_IWF".
+ */
+static void cleanup_upnp_portmappings(void) {
+    int res = amxb_del(
+        amxb_be_who_has("NAT."),
+        "NAT.PortMapping.[Origin == \"UPnP_IWF\" || Origin == \"UPnP\"].", 0,
+        NULL, NULL, 5);
+
+    SAH_TRACEZ_INFO(ME, "Cleanup UPnP port mappings: %d", res);
+    return;
+}
+
 static void start_miniupnpd(void) {
     int rv = 0;
 
@@ -266,6 +284,9 @@ static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data
         ext_ifname = NULL;
     }
     SAH_TRACEZ_INFO(ME, "WAN interface changed: %s", ext_ifname);
+    /* If WAN interface changes (ex: changing from PON to WAN Ethernet), we must
+     * cleanup the port mappings created by miniupnpd */
+    cleanup_upnp_portmappings();
     amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
@@ -277,6 +298,9 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
         ext_ifname6 = NULL;
     }
     SAH_TRACEZ_INFO(ME, "WAN6 interface changed: %s", ext_ifname6);
+    /* If WAN interface changes (ex: changing from PON to WAN Ethernet), we must
+     * cleanup the port mappings created by miniupnpd */
+    cleanup_upnp_portmappings();
     amxp_timer_start(restart_timer, DELAY_RESTART);
 }
 
