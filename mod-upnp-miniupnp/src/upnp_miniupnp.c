@@ -226,12 +226,18 @@ exit:
  * "UPnP" or deprecated "UPnP_IWF".
  */
 static void cleanup_upnp_portmappings(void) {
-    int res = amxb_del(
-        amxb_be_who_has("NAT."),
-        "NAT.PortMapping.[Origin == \"UPnP_IWF\" || Origin == \"UPnP\"].", 0,
-        NULL, NULL, 5);
+    int res = amxb_del(amxb_be_who_has("NAT."),
+                       "NAT.PortMapping.[Origin == \"UPnP_IWF\" || Origin == \"UPnP\"].", 0,
+                       NULL, NULL, 5);
 
     SAH_TRACEZ_INFO(ME, "Cleanup UPnP port mappings: %d", res);
+
+    res = amxb_del(amxb_be_who_has("PCP."),
+                   "PCP.Client.*.Server.*.InboundMapping.[Origin == \"UPnP_IWF\" || Origin == \"UPnP\"].", 0,
+                   NULL, NULL, 5);
+
+    SAH_TRACEZ_INFO(ME, "Cleanup PCP port mappings: %d", res);
+
     return;
 }
 
@@ -276,6 +282,12 @@ static void network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_va
     amxp_timer_start(reload_timer, DELAY_RESTART);
 }
 
+static void lan_network_ip_changed(UNUSED const char* sig_name, UNUSED const amxc_var_t* data, void* priv) {
+    SAH_TRACEZ_INFO(ME, "%s IP changed", (const char*) priv);
+    cleanup_upnp_portmappings();
+    amxp_timer_start(restart_timer, DELAY_RESTART);
+}
+
 static void wan_intf_changed(UNUSED const char* sig_name, const amxc_var_t* data, UNUSED void* priv) {
     free(ext_ifname);
     if((amxc_var_type_of(data) != AMXC_VAR_ID_NULL) && !string_empty(GET_CHAR(data, NULL))) {
@@ -307,7 +319,7 @@ static void wan6_intf_changed(UNUSED const char* sig_name, const amxc_var_t* dat
 static void start_netmodel_callback(void) {
     lan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "NetDevName", "netdev-bound", "down", lan_intf_changed, NULL);
     wan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "global", "down", network_ip_changed, (void*) "WAN");
-    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "global", "down", network_ip_changed, (void*) "LAN");
+    lan_ip_query = netmodel_openQuery_getAddrs(GET_CHAR(plugin_config, "ip_intf_lan"), MOD_NAME, "global", "down", lan_network_ip_changed, (void*) "LAN");
     wan_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv4", "down", wan_intf_changed, NULL);
     wan6_query = netmodel_openQuery_getFirstParameter(GET_CHAR(plugin_config, "logical_intf_wan"), MOD_NAME, "NetDevName", "netdev-bound && ipv6", "down", wan6_intf_changed, NULL);
 }
